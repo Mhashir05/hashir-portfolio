@@ -11,6 +11,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
         duration: 1.3,
         smoothWheel: true,
         anchors: true,
+        virtualScroll: () => document.documentElement.style.overflow !== "hidden",
       }}
     >
       {children}

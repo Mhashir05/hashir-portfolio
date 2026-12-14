@@ -1,17 +1,5 @@
 'use client'
 
-/**
- * Elias: an editorial author hero. A giant outlined name, a cut-out portrait, a hardcover book carousel, a letter
- * to tomorrow that writes itself, an ink splash intro and an ink-spotlight cursor.
- *
- * Content lives in props (see EliasProps); the demo supplies the original author, books and letter.
- *
- * Dependencies: motion (motion/react), lucide-react
- * Fonts: the design uses Inter (900), Figtree (300-600) and IBM Plex Mono (400); load them in the host page, the
- * component falls back to the system sans stack until they are available.
- *
- * Usage: <Elias name={{ first: 'Ada', last: 'Lovelace' }} intro={{ roles: ['Author'], headline: ['Hello'], description: '...' }} />
- */
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
@@ -75,7 +63,6 @@ export interface EliasMotion {
   projectCycle: number
   /** The ink spotlight: radius in px and the delay before it opens, in seconds */
   spotlight: { radius: number; readyAfter: number }
-  /** The custom cursor sizes in px and the label shown over the book */
   cursor: { dot: number; ring: number; disc: number; readLabel: string }
 }
 
@@ -453,10 +440,6 @@ const modeFor = (target: EventTarget | null): CursorMode => {
   return 'dot'
 }
 
-/**
- * The hero's cursor: an orange ink dot rimmed in the page colour, so it shows on orange, ink and cream alike.
- * Over a link it opens into a thin orange ring; over the book it becomes a solid disc that reads "Click".
- */
 const InkCursor = () => {
   // States
   const [mode, setMode] = useState< CursorMode >('dot')
@@ -1029,7 +1012,7 @@ const Pipeline = ({ message, date }: PipelineProps) => {
 }
 
 const CommitLog = () => {
-  const { COMMIT_LOG, MOTION } = useElias()
+  const { COMMIT_LOG, MOTION, REDUCED } = useElias()
 
   const [index, setIndex] = useState(0)
   const [typed, setTyped] = useState(0)
@@ -1037,7 +1020,8 @@ const CommitLog = () => {
 
   const waitedRef = useRef({ step: '', ms: 0 })
 
-  const reduceMotion = useReduce()
+  const mediaReduced = useMediaQuery(MEDIA.reducedMotion)
+  const reduceMotion = REDUCED ?? mediaReduced
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
 
@@ -1499,11 +1483,6 @@ const DEPTH_SPRING = { stiffness: 50, damping: 18, mass: 0.9 }
 // Quick but soft, so the spotlight glides with the cursor rather than snapping to it
 const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
 
-/**
- * Painted back to front: the giant name, the book and the letter to tomorrow, then the portrait. With a mouse, the portrait and
- * the name drift apart for depth, and an ink spotlight follows the cursor: inside it the name and portrait are
- * swapped for outlined type and an ink-and-orange duotone, like a light passed over a printer's proof.
- */
 const HeroSection = () => {
   // Context
   const { COMMIT_LOG, IMAGES, MOTION, NAME, PROJECTS, REDUCED } = useElias()
@@ -1967,11 +1946,6 @@ const BLOCK_CSS = `
   }
 }
 
-/**
- * The ink button (CONTACT and the letter's actions): an outlined pill with an orange arrow disc at its end. On
- * hover or keyboard focus a circle of ink grows out of the disc until it fills the pill, the label turns to
- * the page colour, and the arrow leaves its disc as a fresh one arrives from the other side.
- */
 .ea-cta {
   --ea-cta-mark: 34px;
   position: relative;
@@ -2081,10 +2055,6 @@ const BLOCK_CSS = `
   transform: scale(14);
 }
 
-/**
- * Phones and tablets: the name and portrait form one framed figure, the portrait standing on a sheet of paper;
- * the introduction, the writing pad, the book and the social links follow it
- */
 .ea-stage {
   padding-block: 12px 40px;
 }
@@ -2509,11 +2479,6 @@ const BLOCK_CSS = `
   }
 
   /**
-   * --ea-slack is the height beyond the composition's minimum. A small share opens above the name and the rest
-   * lengthens the portrait and the writing pad, which both run to the bottom edge. The portrait stops at
-   * 738 units (784px at 1440, never under 640px); past that the name moves down so the head stays over ELIAS.
-   */
-  /**
    * --ea-u follows the width, but on a wide, short window it follows the height instead (the name, introduction
    * and social links need 621 units plus 40px), so the design still fits one screen while staying anchored to
    * both edges; it never drops below 80% of the width's unit
@@ -2615,7 +2580,6 @@ const BLOCK_CSS = `
     display: none;
   }
 
-  /* Fills the space under MONROE, sharing the book's right edge; the letter inside runs off the bottom edge */
   .ea-pad {
     position: absolute;
     z-index: 1;
@@ -2625,10 +2589,6 @@ const BLOCK_CSS = `
     height: calc(100% - var(--ea-last-base) - 16 * var(--ea-u));
   }
 
-  /**
-   * The letter starts clear of the portrait's coat, which reaches the full width of the cut-out (1072 of its
-   * 1336px height) and drifts up to 14px with the cursor; the inset is measured from the portrait's real size
-   */
   .ea-pad-inner {
     min-height: 0;
     padding: calc(14 * var(--ea-u)) calc(18 * var(--ea-u)) 0

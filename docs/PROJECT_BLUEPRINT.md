@@ -145,5 +145,10 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] 2026-12-15: Architecture locked: single page + /certificates, static data, Vercel, nav About·Skills | HASHIR | Projects·Services + CONTACT, status "Open to work", LinkedIn + GitHub only
 - [x] 2026-12-15: Repo cloned on current laptop, branch `redesign-v3` created, `npm install` + `motion` installed, v2 runs locally
 - [x] 2026-12-15: `CLAUDE.md` + `docs/` added for Claude Code
-- [ ] NEXT: add template component to `/components/ui` and render it with placeholder content
-- [ ] Build Hero (placeholders until assets arrive) → other sections → /certificates → deploy
+- [x] 2026-12-15: Elias template added to `src/components/ui/elias-author-hero.tsx` and rendered on the home page; v2 navbar removed from the layout
+- [x] 2026-12-15: Phase 1: Inter 900 / Figtree / IBM Plex Mono loaded, global `ea` tokens in `globals.css`, "Open to work" status note, MUHAMMAD / HASHIR name sizing
+- [x] 2026-12-15: Phase 2: book carousel replaced by the 3D laptop project carousel (auto-cycle, cursor tilt, lid peek, click to open, Escape to close)
+- [x] 2026-12-15: Phase 3: letter replaced by the personal commit-log pipeline (typed commit → SHIP IT → build/test/deploy → LIVE)
+- [x] 2026-12-15: Phase 4: content files in `src/content`, sections About · Skills (chips) · Projects (filters) · Services · CV · Contact (Resend form) · footer, and the `/certificates` page
+- [x] 2026-12-15: Phase 5 QA: tsc, lint (0 errors) and build pass; 0 console errors on `/` and `/certificates` (normal and reduced motion); 375/768/1024/1440 checked; keyboard focus checked; scroll locked under the splash; contact route no longer crashes the build without `RESEND_API_KEY`
+- [ ] NEXT: Hashir provides portrait, project screenshots (`public/projects/<slug>.webp`), hero text and commit messages → final template comment cleanup → review → merge to `main` → deploy

@@ -5,6 +5,8 @@ import { useRef, type ReactNode } from "react";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
+const INSTANT = { duration: 0 } as const;
+
 const VIEWPORT = { once: true, amount: "some", margin: "0px 0px -12% 0px" } as const;
 
 const WRITTEN = {
@@ -36,9 +38,9 @@ export function RiseWords({ text, className, delay = 0 }: RiseWordsProps) {
           <span key={`${word}-${index}`} className="ea-rise-mask">
             <m.span
               className="inline-block"
-              initial={reduceMotion ? false : { transform: "translateY(105%)" }}
+              initial={{ transform: "translateY(105%)" }}
               animate={inView || reduceMotion ? { transform: "translateY(0%)" } : undefined}
-              transition={{ delay: delay + index * 0.06, duration: 1.05, ease: EASE }}
+              transition={reduceMotion ? INSTANT : { delay: delay + index * 0.06, duration: 1.05, ease: EASE }}
             >
               {word}
             </m.span>
@@ -64,10 +66,10 @@ export function Written({ children, className, delay = 0, as = "div" }: WrittenP
   return (
     <Component
       className={className}
-      initial={reduceMotion ? false : WRITTEN.hidden}
+      initial={WRITTEN.hidden}
       whileInView={WRITTEN.shown}
       viewport={VIEWPORT}
-      transition={{ delay, duration: 0.9, ease: EASE }}
+      transition={reduceMotion ? INSTANT : { delay, duration: 0.9, ease: EASE }}
     >
       {children}
     </Component>
@@ -81,10 +83,10 @@ export function DrawnRule({ className, delay = 0 }: { className?: string; delay?
     <m.hr
       aria-hidden
       className={className}
-      initial={reduceMotion ? false : { transform: "scaleX(0)" }}
+      initial={{ transform: "scaleX(0)" }}
       whileInView={{ transform: "scaleX(1)" }}
       viewport={VIEWPORT}
-      transition={{ delay, duration: 1, ease: EASE }}
+      transition={reduceMotion ? INSTANT : { delay, duration: 1, ease: EASE }}
     />
   );
 }

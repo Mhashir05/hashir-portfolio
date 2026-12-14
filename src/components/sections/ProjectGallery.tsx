@@ -68,11 +68,11 @@ export default function ProjectGallery({ projects }: { projects: Project[] }) {
               key={project.slug}
               layout={!reduceMotion}
               className={project.featured ? "ea-project-card is-featured" : "ea-project-card"}
-              initial={reduceMotion ? false : { opacity: 0, transform: "translateY(24px)" }}
+              initial={{ opacity: 0, transform: "translateY(24px)" }}
               whileInView={{ opacity: 1, transform: "translateY(0px)" }}
               exit={reduceMotion ? undefined : { opacity: 0, transform: "scale(0.97)" }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.8, ease: EASE, delay: reduceMotion ? 0 : (index % 2) * 0.08 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.8, ease: EASE, delay: (index % 2) * 0.08 }}
             >
               <article aria-labelledby={`project-${project.slug}`}>
                 <div className="ea-project-visual">
