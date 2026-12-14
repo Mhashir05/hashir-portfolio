@@ -17,7 +17,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useId, use
 import type { PointerEvent as ReactPointerEvent, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
-import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from 'lucide-react'
 import Image from 'next/image'
 
 // Joins the truthy class names; the block's classes are passed through untouched
@@ -45,22 +45,13 @@ export interface EliasProject {
   githubUrl?: string
 }
 
-export interface EliasLetter {
-  /** Small heading on the sheet and accessible name of the letter */
+export interface EliasCommitLog {
   eyebrow: string
-  /** Greeting line, e.g. "Dear tomorrow," */
-  greeting: string
-  /** Label of the stamp that presses when a letter is finished */
+  command: string
   stamp: string
-  /** Word printed in the postmark, above the date */
-  postmark: string
-  /** The monogram pressed into the wax seal */
-  seal: string
-  /** Caption shown with the sealed envelope */
-  sealing: string
-  /** The promises typed out one after another */
+  steps: string[]
+  live: string
   messages: string[]
-  /** Word before the letter counter, e.g. "Letter" (renders "Letter 01 / 04") */
   counter: string
 }
 
@@ -78,8 +69,7 @@ export interface EliasMotion {
   letterStagger: number
   /** How far each layer drifts as the cursor crosses the hero, in px */
   depth: { portrait: number; first: number; last: number }
-  /** The self-writing letter, in seconds */
-  letter: { perCharacter: number; pauseAfterPunctuation: number; beforeSeal: number; press: number; sealHold: number }
+  commit: { perCharacter: number; pauseAfterPunctuation: number; beforeShip: number; press: number; deployHold: number }
   laptopTilt: number
   lidPeek: number
   projectCycle: number
@@ -125,8 +115,7 @@ export interface EliasProps {
   portrait?: { src: string; alt: string; width: number; height: number }
   projects?: EliasProject[]
   projectCard?: { href: string; open: string; close: string }
-  /** The self-writing letter to tomorrow; omit to hide it */
-  letter?: EliasLetter
+  commitLog?: EliasCommitLog
   /** Social links at the bottom. Default: none */
   socialLinks?: EliasSocialLink[]
   /** Overrides for the motion dials (delays, depth, timings). Default: the original design values */
@@ -148,7 +137,7 @@ const DEFAULT_MOTION: EliasMotion = {
   delays: { nav: 0, first: 0.1, last: 0.25, portrait: 0.4, laptop: 0.6, pad: 0.7, intro: 0.8, socials: 1.15 },
   letterStagger: 0.055,
   depth: { portrait: 14, first: 6, last: 9 },
-  letter: { perCharacter: 0.075, pauseAfterPunctuation: 0.36, beforeSeal: 1.4, press: 0.8, sealHold: 4.8 },
+  commit: { perCharacter: 0.055, pauseAfterPunctuation: 0.36, beforeShip: 1.2, press: 0.8, deployHold: 4.6 },
   laptopTilt: 14,
   lidPeek: 16,
   projectCycle: 3,
@@ -183,14 +172,14 @@ interface EliasContextValue {
   IMAGES: { portrait: { src: string; alt: string; width: number; height: number } | undefined }
   PROJECTS: EliasProject[]
   PROJECT_CARD: { href: string; open: string; close: string }
-  LETTER: EliasLetter
+  COMMIT_LOG: EliasCommitLog
   SOCIAL_LINKS: EliasSocialLink[]
   MOTION: EliasMotion
   SPLASH: EliasSplash
   REDUCED: boolean | undefined
 }
 
-const EMPTY_LETTER: EliasLetter = { eyebrow: '', greeting: '', stamp: '', postmark: '', seal: '', sealing: '', messages: [], counter: '' }
+const EMPTY_COMMIT_LOG: EliasCommitLog = { eyebrow: '', command: '', stamp: '', steps: [], live: '', messages: [], counter: '' }
 
 const EliasContext = createContext< EliasContextValue | null >(null)
 
@@ -942,132 +931,131 @@ const SocialLinks = () => {
 
 
 
-type Stage = 'typing' | 'pressing' | 'sealing'
+type Stage = 'typing' | 'pressing' | 'deploying'
 
-
-// Tomorrow's date as the postmark shows it, read when the envelope is drawn
-const tomorrowLabel = () => {
-  const date = new Date()
-
-  date.setDate(date.getDate() + 1)
-
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
+const todayLabel = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-type EnvelopeProps = { date: string }
+const shortHash = (text: string) => {
+  let hash = 2166136261
 
-/**
- * The envelope from the back, built in code, and the sealing in four beats: the letter slides down into the
- * pocket, the flap swings shut over it, the orange wax seal is pressed, and the postmark for the day it opens
- * is stamped on the bottom fold
- */
-const Envelope = ({ date }: EnvelopeProps) => {
-  // Hooks
-  const { LETTER } = useElias()
+  for (const character of text) {
+    hash ^= character.charCodeAt(0)
+    hash = Math.imul(hash, 16777619)
+  }
+
+  return (hash >>> 0).toString(16).padStart(8, '0').slice(0, 7)
+}
+
+const STEP_GAP = 0.6
+
+type PipelineProps = { message: string; date: string }
+
+const Pipeline = ({ message, date }: PipelineProps) => {
+  const { COMMIT_LOG } = useElias()
   const reduceMotion = useReduce()
 
-  // Vars
-  const timing = (delay: number, duration: number) =>
-    reduceMotion ? { duration: 0 } : { delay, duration, ease: EASE }
+  const timing = (delay: number, duration = 0.45) => (reduceMotion ? { duration: 0 } : { delay, duration, ease: EASE })
+  const liveAt = 0.35 + COMMIT_LOG.steps.length * STEP_GAP
 
   return (
-    <span aria-hidden className='ea-envelope'>
-      {/* The letter, behind the folds and in front of the envelope's back, so it disappears into the pocket */}
+    <span aria-hidden className='ea-pipeline'>
+      <span className='ea-pipeline-commit'>
+        <span className='text-ea-accent'>{shortHash(message)}</span>
+        <span className='ea-pipeline-message'>{message}</span>
+      </span>
+
+      <span className='ea-pipeline-steps'>
+        {COMMIT_LOG.steps.map((step, position) => {
+          const doneAt = 0.35 + (position + 1) * STEP_GAP
+
+          return (
+            <Fragment key={step}>
+              {position > 0 && (
+                <span className='ea-pipeline-rail'>
+                  <m.span
+                    className='ea-pipeline-rail-fill'
+                    initial={{ transform: 'scaleX(0)' }}
+                    animate={{ transform: 'scaleX(1)' }}
+                    transition={timing(doneAt - STEP_GAP, STEP_GAP)}
+                  />
+                </span>
+              )}
+              <span className='ea-pipeline-step'>
+                <span className='ea-pipeline-node'>
+                  <m.span
+                    className='ea-pipeline-check'
+                    initial={{ transform: 'scale(0)' }}
+                    animate={{ transform: 'scale(1)' }}
+                    transition={timing(doneAt, 0.4)}
+                  >
+                    <CheckIcon strokeWidth={3} />
+                  </m.span>
+                </span>
+                <span className='ea-pipeline-label'>{step}</span>
+              </span>
+            </Fragment>
+          )
+        })}
+      </span>
+
       <m.span
-        className='ea-envelope-letter'
-        initial={{ transform: 'translateY(-78%)' }}
-        animate={{ transform: 'translateY(6%)' }}
-        transition={timing(0.2, 1.05)}
-      />
-      <span className='ea-envelope-side ea-envelope-left' />
-      <span className='ea-envelope-side ea-envelope-right' />
-      <span className='ea-envelope-bottom' />
-      <m.span
-        className='ea-envelope-flap'
-        initial={{ transform: 'rotateX(180deg)', opacity: 0 }}
-        animate={{ transform: 'rotateX(0deg)', opacity: 1 }}
-        transition={timing(1.2, 0.95)}
+        className='ea-pipeline-live'
+        initial={{ transform: 'scale(1.7) rotate(-18deg)', opacity: 0 }}
+        animate={{ transform: 'scale(1) rotate(-4deg)', opacity: 1 }}
+        transition={timing(liveAt, 0.55)}
       >
-        <span className='ea-envelope-flap-shape' />
-      </m.span>
-      <m.span
-        className='ea-wax-seal font-ea-display'
-        initial={{ transform: 'scale(2.2)', opacity: 0 }}
-        animate={{ transform: 'scale(1)', opacity: 1 }}
-        transition={timing(2.25, 0.55)}
-      >
-        {LETTER.seal}
-      </m.span>
-      <m.span
-        className='ea-postmark'
-        initial={{ transform: 'scale(1.7) rotate(-34deg)', opacity: 0 }}
-        animate={{ transform: 'scale(1) rotate(-12deg)', opacity: 1 }}
-        transition={timing(2.75, 0.55)}
-      >
-        <span>{LETTER.postmark}</span>
-        <span className='ea-postmark-date'>{date}</span>
+        <span className='ea-pipeline-live-dot' />
+        {`${COMMIT_LOG.live} · ${date}`}
       </m.span>
     </span>
   )
 }
 
-/**
- * A letter to tomorrow that writes itself. Each promise is typed onto the sheet like a typewriter, the stamp
- * presses once it is finished, and the letter is packed into an envelope, sealed and postmarked for tomorrow;
- * then a fresh sheet arrives with the next promise. Under reduced motion the first letter simply rests, written.
- */
-const TomorrowLetter = () => {
-  // Context
-  const { LETTER, MOTION } = useElias()
+const CommitLog = () => {
+  const { COMMIT_LOG, MOTION } = useElias()
 
-  // States
   const [index, setIndex] = useState(0)
   const [typed, setTyped] = useState(0)
   const [stage, setStage] = useState< Stage >('typing')
 
-  // Refs
   const waitedRef = useRef({ step: '', ms: 0 })
 
-  // Hooks
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
 
-  // Vars
-  const timing = MOTION.letter
-  const message = LETTER.messages[index]
-  const shown = reduceMotion ? message : message.slice(0, typed)
-  const finished = shown.length === message.length
+  const timing = MOTION.commit
+  const total = COMMIT_LOG.messages.length
+  const message = COMMIT_LOG.messages[index]
+  const line = `${COMMIT_LOG.command} "${message}"`
+  const shown = reduceMotion ? line : line.slice(0, typed)
+  const finished = shown.length === line.length
   const swap = reduceMotion ? { duration: 0 } : { duration: 0.75, ease: EASE }
 
-  /**
-   * One step of the loop at a time: the next character, the press, the sealing, then the next letter. Off screen
-   * or in a hidden tab it holds, and waitedRef keeps how long the step had waited so it picks up with the rest
-   */
   useEffect(() => {
     if (!started || reduceMotion || !onScreen) return
 
     let delay: number
     let step: () => void
 
-    if (stage === 'typing' && typed < message.length) {
-      const previous = message[typed - 1] ?? ''
+    if (stage === 'typing' && typed < line.length) {
+      const previous = line[typed - 1] ?? ''
 
       delay = timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation : 0)
       step = () => setTyped(count => count + 1)
     } else if (stage === 'typing') {
-      delay = timing.beforeSeal
+      delay = timing.beforeShip
       step = () => setStage('pressing')
     } else if (stage === 'pressing') {
       delay = timing.press
-      step = () => setStage('sealing')
+      step = () => setStage('deploying')
     } else {
-      delay = timing.sealHold
+      delay = timing.deployHold
 
       step = () => {
-        setIndex(current => (current + 1) % LETTER.messages.length)
+        setIndex(current => (current + 1) % total)
         setTyped(0)
         setStage('typing')
       }
@@ -1082,56 +1070,72 @@ const TomorrowLetter = () => {
       waitedRef.current = { step: key, ms: performance.now() - begun }
       window.clearTimeout(timer)
     }
-  }, [started, reduceMotion, onScreen, index, stage, typed, message, timing])
+  }, [started, reduceMotion, onScreen, index, stage, typed, line, timing, total])
 
   return (
     <m.section
-      aria-label={LETTER.eyebrow}
+      aria-label={COMMIT_LOG.eyebrow}
       className='ea-pad'
       initial={{ clipPath: 'inset(0% 0% 0% 100%)' }}
       animate={started ? { clipPath: 'inset(-10% -10% 0% -10%)' } : undefined}
       transition={reveal(reduceMotion, MOTION.delays.pad, 1.15)}
     >
-      {/* Screen readers get the letter once, as text, instead of every typed character */}
-      <p className='sr-only'>{`${LETTER.greeting} ${LETTER.messages[0]}`}</p>
+      <ul className='sr-only'>
+        {COMMIT_LOG.messages.map(item => (
+          <li key={item}>{`${COMMIT_LOG.command} "${item}"`}</li>
+        ))}
+      </ul>
 
       <div aria-hidden className='ea-pad-inner'>
         <AnimatePresence mode='wait' initial={false}>
-          {stage !== 'sealing' ? (
+          {stage !== 'deploying' ? (
             <m.div
               key={`sheet-${index}`}
-              className='ea-letter-sheet'
+              className='ea-commit-sheet'
               initial={{ opacity: 0, transform: 'translateY(28px) rotate(-1.4deg)' }}
               animate={{ opacity: 1, transform: 'translateY(0px) rotate(-1.4deg)' }}
               exit={{ opacity: 0, transform: 'translateY(40px) scale(0.94) rotate(-1.4deg)' }}
               transition={swap}
             >
-              <p className='ea-letter-eyebrow'>{LETTER.eyebrow}</p>
-              <span className={cn('ea-letter-stamp', finished && 'is-ready', stage === 'pressing' && 'is-pressed')}>
-                {LETTER.stamp}
-              </span>
-              <p className='ea-letter-greeting'>{LETTER.greeting}</p>
-              <p className='ea-letter-field ea-letter-read'>
-                {shown}
-                {stage === 'typing' && !reduceMotion && <span className='ea-letter-caret' />}
+              <p className='ea-commit-bar'>
+                <span />
+                <span />
+                <span />
+                <span className='ea-commit-eyebrow'>{COMMIT_LOG.eyebrow}</span>
               </p>
-              <p className='ea-letter-meta'>
-                {LETTER.counter} {pad(index + 1)} / {pad(LETTER.messages.length)}
+              <span className={cn('ea-commit-stamp', finished && 'is-ready', stage === 'pressing' && 'is-pressed')}>
+                {COMMIT_LOG.stamp}
+              </span>
+              <p className='ea-commit-line'>
+                <span className='ea-commit-prompt'>$</span>
+                <span>
+                  {shown}
+                  {stage === 'typing' && !reduceMotion && <span className='ea-commit-caret' />}
+                </span>
+              </p>
+              <p className='ea-commit-meta'>
+                {COMMIT_LOG.counter} {pad(index + 1)} / {pad(total)}
               </p>
             </m.div>
           ) : (
             <m.div
-              key={`envelope-${index}`}
-              className='ea-letter-envelope-view'
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              key={`deploy-${index}`}
+              className='ea-commit-sheet ea-commit-deploy'
+              initial={{ opacity: 0, transform: 'translateY(16px) rotate(-1.4deg)' }}
+              animate={{ opacity: 1, transform: 'translateY(0px) rotate(-1.4deg)' }}
               exit={{ opacity: 0, x: '70%', rotate: 8 }}
-              transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: [0.6, 0, 0.35, 1] }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.7, ease: [0.6, 0, 0.35, 1] }}
             >
-              <p className='ea-letter-eyebrow'>
-                {LETTER.sealing} · {tomorrowLabel()}
+              <p className='ea-commit-bar'>
+                <span />
+                <span />
+                <span />
+                <span className='ea-commit-eyebrow'>{COMMIT_LOG.eyebrow}</span>
               </p>
-              <Envelope date={tomorrowLabel()} />
+              <Pipeline message={message} date={todayLabel()} />
+              <p className='ea-commit-meta'>
+                {COMMIT_LOG.counter} {pad(index + 1)} / {pad(total)}
+              </p>
             </m.div>
           )}
         </AnimatePresence>
@@ -1139,14 +1143,6 @@ const TomorrowLetter = () => {
     </m.section>
   )
 }
-
-
-
-
-
-
-
-
 
 const TURN_SPRING = { stiffness: 160, damping: 20, mass: 0.7 }
 
@@ -1495,7 +1491,7 @@ const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
  */
 const HeroSection = () => {
   // Context
-  const { IMAGES, LETTER: letter, MOTION, NAME, PROJECTS, REDUCED } = useElias()
+  const { COMMIT_LOG, IMAGES, MOTION, NAME, PROJECTS, REDUCED } = useElias()
 
   // States
   const [opened, setOpened] = useState(false)
@@ -1703,7 +1699,7 @@ const HeroSection = () => {
 
             <AuthorIntro />
             <OnScreenContext.Provider value={onScreen}>
-              {letter.messages.length > 0 && <TomorrowLetter />}
+              {COMMIT_LOG.messages.length > 0 && <CommitLog />}
               {PROJECTS.length > 0 && <FeaturedLaptop />}
             </OnScreenContext.Provider>
             <SocialLinks />
@@ -2242,10 +2238,6 @@ const BLOCK_CSS = `
   }
 }
 
-/**
- * The letter to tomorrow. The area holds one view at a time: the letter sheet, the sealed envelope, the sent note,
- * the waiting envelope, or the opened letter. The sheet is the paper, tipped slightly as if just set down.
- */
 .ea-pad {
   grid-area: pad;
   position: relative;
@@ -2255,34 +2247,46 @@ const BLOCK_CSS = `
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 380px;
+  min-height: 300px;
 }
 
-.ea-letter-sheet,
-.ea-letter-envelope-view {
+.ea-commit-sheet {
   position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
-}
-
-.ea-letter-sheet {
-  padding: 24px 22px 18px;
+  padding: 18px 22px 18px;
   border-radius: 4px;
   background: #fbf9f5;
   box-shadow: 0 18px 40px -18px rgb(23 20 18 / 0.45);
+  font-family: var(--font-ea-mono);
 }
 
-.ea-letter-eyebrow {
+.ea-commit-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding-right: 64px;
+}
+
+.ea-commit-bar > span:not(.ea-commit-eyebrow) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgb(23 20 18 / 0.16);
+}
+
+.ea-commit-eyebrow {
+  margin-left: 8px;
   color: var(--color-ea-muted);
+  font-family: var(--font-ea-sans);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
 
-.ea-letter-stamp {
+.ea-commit-stamp {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -2294,12 +2298,14 @@ const BLOCK_CSS = `
   border: 2px solid var(--color-ea-accent);
   border-radius: 50%;
   color: var(--color-ea-accent);
+  font-family: var(--font-ea-sans);
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+  opacity: 0.35;
   transform: rotate(12deg);
   transition:
     transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
@@ -2308,52 +2314,34 @@ const BLOCK_CSS = `
     opacity 0.4s;
 }
 
-/* Dim while the letter is being typed, full once it is finished, and pressed flat in orange as it seals */
-.ea-letter-stamp {
-  opacity: 0.35;
-}
-
-.ea-letter-stamp.is-ready {
+.ea-commit-stamp.is-ready {
   opacity: 1;
 }
 
-.ea-letter-stamp.is-pressed {
+.ea-commit-stamp.is-pressed {
   background: var(--color-ea-accent);
   color: var(--color-ea-page);
   transform: rotate(0deg) scale(0.86);
 }
 
-.ea-letter-greeting {
-  display: block;
-  margin-top: 20px;
-  color: var(--color-ea-ink);
-  font-family: var(--font-ea-mono);
-  font-size: 17px;
-}
-
-.ea-letter-field {
+.ea-commit-line {
+  display: flex;
   flex: 1;
-  width: 100%;
-  min-height: 84px;
-  margin-top: 4px;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  gap: 0.6em;
+  margin-top: 64px;
+  padding-right: 8px;
   color: var(--color-ea-ink);
-  caret-color: var(--color-ea-accent);
-  font-family: var(--font-ea-mono);
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.65;
-  resize: none;
-  outline: none;
-}
-
-.ea-letter-read {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-/* The typewriter's caret: an orange block that blinks after the last typed character */
-.ea-letter-caret {
+.ea-commit-prompt {
+  color: var(--color-ea-accent);
+}
+
+.ea-commit-caret {
   display: inline-block;
   width: 0.55em;
   height: 1.1em;
@@ -2369,175 +2357,120 @@ const BLOCK_CSS = `
   }
 }
 
-.ea-letter-meta {
+.ea-commit-meta {
   margin-top: auto;
   color: var(--color-ea-muted);
+  font-family: var(--font-ea-sans);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
-.ea-letter-row {
+.ea-pipeline {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: auto;
-}
-
-.ea-letter-row .ea-letter-meta {
-  margin-top: 0;
-}
-
-/* The sealing view: its label above the envelope, both centred in the letter's space at every width */
-.ea-letter-envelope-view {
-  align-items: center;
+  flex: 1;
+  flex-direction: column;
   justify-content: center;
-  gap: 18px;
-  text-align: center;
+  gap: 20px;
+  margin-block: 18px;
 }
 
-/* The label here has no stamp to clear, so it drops the sheet's right inset and stays truly centred */
-.ea-letter-envelope-view .ea-letter-eyebrow {
-  padding-right: 0;
+.ea-pipeline-commit {
+  display: flex;
+  gap: 0.8em;
+  min-width: 0;
+  color: var(--color-ea-muted);
+  font-size: 13px;
 }
 
-/**
- * The envelope from the back: paper body, two side folds and a bottom fold meeting under a top flap that is
- * hinged at the top edge. Sized in its own width (cqw) so the seal and postmark keep their proportions.
- */
-.ea-envelope {
+.ea-pipeline-message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ea-pipeline-steps {
+  display: flex;
+  align-items: flex-start;
+}
+
+.ea-pipeline-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ea-pipeline-node {
   position: relative;
   display: block;
-  width: min(100%, 320px);
-  aspect-ratio: 1.62;
-  border-radius: 6px;
-  background: #e6dccb;
-  box-shadow:
-    0 22px 40px -22px rgb(23 20 18 / 0.55),
-    0 2px 6px -2px rgb(23 20 18 / 0.18);
-  container-type: inline-size;
-  perspective: 900px;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid rgb(23 20 18 / 0.25);
+  border-radius: 50%;
 }
 
-.ea-envelope > span {
+.ea-pipeline-check {
   position: absolute;
-}
-
-/* The letter being packed: a folded sheet with a few typed lines, slid down behind the folds */
-.ea-envelope-letter {
-  inset: 6% 7% auto;
-  height: 86%;
-  border-radius: 3px;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 9cqw, rgb(23 20 18 / 0.22) 9cqw 9.6cqw) 12% 22% / 62% 40%
-      no-repeat,
-    #fbf9f5;
-  box-shadow: 0 2px 6px rgb(23 20 18 / 0.15);
-}
-
-.ea-envelope-side {
-  inset: 0;
-  border-radius: 6px;
-  background: #ece3d4;
-}
-
-.ea-envelope-left {
-  clip-path: polygon(0 0, 52% 56%, 0 100%);
-}
-
-.ea-envelope-right {
-  clip-path: polygon(100% 0, 48% 56%, 100% 100%);
-}
-
-.ea-envelope-bottom {
-  inset: 0;
-  border-radius: 6px;
-  background: #f4eee4;
-  clip-path: polygon(0 100%, 50% 47%, 100% 100%);
-}
-
-/* The flap's soft shadow comes from a filter on its wrapper, since a clip-path would cut a box-shadow off */
-.ea-envelope-flap {
-  inset: 0 0 auto;
-  height: 60%;
-  filter: drop-shadow(0 3px 3px rgb(23 20 18 / 0.18));
-  transform-origin: top center;
-}
-
-.ea-envelope-flap-shape {
-  position: absolute;
-  inset: 0;
-  border-radius: 6px 6px 0 0;
-  background: linear-gradient(to bottom, #ddd0bb, #e3d7c4);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-
-/* The wax seal, pressed where the flap's tip meets the folds: a slightly domed disc with a raised rim */
-.ea-wax-seal {
-  top: 60%;
-  left: 50%;
+  inset: -1.5px;
   display: grid;
   place-items: center;
-  width: 17cqw;
-  aspect-ratio: 1;
-  margin: -8.5cqw 0 0 -8.5cqw;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff7457, var(--color-ea-accent) 55%, #c9361c);
-  box-shadow:
-    0 3px 6px rgb(23 20 18 / 0.3),
-    inset 0 0 0 0.9cqw rgb(255 255 255 / 0.16);
-  color: rgb(246 244 240 / 0.9);
-  font-size: 7.5cqw;
-  font-weight: 900;
-  line-height: 1;
+  background: var(--color-ea-accent);
+  color: var(--color-ea-page);
 }
 
-/* A round postmark on the bottom fold, with cancellation bars running off to its left */
-.ea-postmark {
-  right: 7%;
-  bottom: 9%;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  width: 23cqw;
-  aspect-ratio: 1;
-  border: 0.5cqw solid var(--color-ea-accent);
-  border-radius: 50%;
-  color: var(--color-ea-accent);
-  font-size: 2.6cqw;
-  font-weight: 700;
-  line-height: 1.35;
+.ea-pipeline-check svg {
+  width: 52%;
+  height: 52%;
+}
+
+.ea-pipeline-label {
+  color: var(--color-ea-ink);
+  font-family: var(--font-ea-sans);
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.88;
 }
 
-.ea-postmark::before {
-  content: '';
+.ea-pipeline-rail {
+  position: relative;
+  flex: 1;
+  height: 1.5px;
+  margin: 13px 6px 0;
+  background: rgb(23 20 18 / 0.15);
+}
+
+.ea-pipeline-rail-fill {
   position: absolute;
-  inset: 7%;
-  border: 0.25cqw solid currentColor;
+  inset: 0;
+  background: var(--color-ea-accent);
+  transform-origin: left;
+}
+
+.ea-pipeline-live {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 2px solid var(--color-ea-accent);
+  border-radius: 999px;
+  color: var(--color-ea-accent);
+  font-family: var(--font-ea-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ea-pipeline-live-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-}
-
-.ea-postmark::after {
-  content: '';
-  position: absolute;
-  top: 30%;
-  right: 100%;
-  width: 26cqw;
-  height: 40%;
-  background: repeating-linear-gradient(to bottom, currentColor 0 0.4cqw, transparent 0.4cqw 2.2cqw);
-  opacity: 0.7;
-}
-
-.ea-postmark-date {
-  font-family: var(--font-ea-mono);
-  font-weight: 400;
-  letter-spacing: 0.04em;
+  background: var(--color-ea-accent);
 }
 
 /**
@@ -2690,17 +2623,17 @@ const BLOCK_CSS = `
       );
   }
 
-  .ea-letter-sheet {
-    padding: calc(24 * var(--ea-u)) calc(26 * var(--ea-u)) calc(18 * var(--ea-u));
+  .ea-commit-sheet {
+    padding: calc(18 * var(--ea-u)) calc(26 * var(--ea-u)) calc(18 * var(--ea-u));
     border-radius: 4px 4px 0 0;
   }
 
-  .ea-letter-eyebrow,
-  .ea-letter-meta {
+  .ea-commit-eyebrow,
+  .ea-commit-meta {
     font-size: max(10px, 11 * var(--ea-u));
   }
 
-  .ea-letter-stamp {
+  .ea-commit-stamp {
     top: calc(16 * var(--ea-u));
     right: calc(18 * var(--ea-u));
     width: max(64px, 78 * var(--ea-u));
@@ -2708,18 +2641,17 @@ const BLOCK_CSS = `
     font-size: max(9px, 10.5 * var(--ea-u));
   }
 
-  .ea-letter-greeting {
-    margin-top: calc(22 * var(--ea-u));
-    font-size: max(14px, 18 * var(--ea-u));
+  .ea-commit-line {
+    margin-top: max(64px, 78 * var(--ea-u));
+    font-size: max(13px, 16 * var(--ea-u));
   }
 
-  .ea-letter-field {
-    min-height: 0;
-    font-size: max(14px, 18 * var(--ea-u));
+  .ea-pipeline {
+    gap: calc(18 * var(--ea-u));
   }
 
-  .ea-envelope {
-    width: min(100%, 330 * var(--ea-u));
+  .ea-pipeline-commit {
+    font-size: max(11px, 13 * var(--ea-u));
   }
 
   /**
@@ -3104,7 +3036,7 @@ const BLOCK_CSS = `
 
 @media (prefers-reduced-motion: reduce) {
   .ea-nav-status-dot::after,
-  .ea-letter-caret {
+  .ea-commit-caret {
     animation: none;
   }
 }
@@ -3120,7 +3052,7 @@ const Elias = ({
   portrait,
   projects = [],
   projectCard = { href: '#projects', open: 'Open', close: 'Close and show the next project' },
-  letter,
+  commitLog,
   socialLinks = [],
   motion,
   splash,
@@ -3137,14 +3069,14 @@ const Elias = ({
     IMAGES: { portrait },
     PROJECTS: projects,
     PROJECT_CARD: projectCard,
-    LETTER: letter ?? EMPTY_LETTER,
+    COMMIT_LOG: commitLog ?? EMPTY_COMMIT_LOG,
     SOCIAL_LINKS: socialLinks,
     MOTION: {
       ...DEFAULT_MOTION,
       ...motion,
       delays: { ...DEFAULT_MOTION.delays, ...motion?.delays },
       depth: { ...DEFAULT_MOTION.depth, ...motion?.depth },
-      letter: { ...DEFAULT_MOTION.letter, ...motion?.letter },
+      commit: { ...DEFAULT_MOTION.commit, ...motion?.commit },
       spotlight: { ...DEFAULT_MOTION.spotlight, ...motion?.spotlight },
       cursor: { ...DEFAULT_MOTION.cursor, ...motion?.cursor }
     },

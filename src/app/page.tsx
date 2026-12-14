@@ -28,13 +28,12 @@ export default function Home() {
       }}
       projects={projectsWithScreenshots}
       projectCard={{ href: "#projects", open: "Open", close: "Close and show the next project" }}
-      letter={{
+      commitLog={{
         eyebrow: "Commit log",
-        greeting: "git commit -m",
+        command: "git commit -m",
         stamp: "Ship it",
-        postmark: "Live",
-        seal: "H",
-        sealing: "Deployed",
+        steps: ["Build", "Test", "Deploy"],
+        live: "Live",
         messages: [
           "Automate everything I do twice",
           "Learn Kubernetes beyond the tutorials",
