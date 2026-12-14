@@ -1,54 +1,10 @@
 import Elias from "@/components/ui/elias-author-hero";
-import type { EliasProps } from "@/components/ui/elias-author-hero";
-
-const PLACEHOLDER_BOOKS: NonNullable<EliasProps["books"]> = [
-  {
-    label: "Featured project",
-    title: "Lux Resin",
-    coverLines: ["Lux", "Resin"],
-    topics: ["Web", "Cloud"],
-    art: "sunrise",
-    colors: { cover: "#f8dccb", type: "#171412", spine: "#ff9f80" },
-    chapter: "Project",
-    chapterTitle: "E-Commerce Catalogue Platform",
-    text: "Placeholder text. Project summary goes here.",
-  },
-  {
-    label: "Project",
-    title: "NIT-MMF Landing Page",
-    coverLines: ["NIT", "MMF"],
-    topics: ["Web"],
-    art: "lamp",
-    colors: { cover: "#d3e3d2", type: "#171412", spine: "#8fb59a" },
-    chapter: "Project",
-    chapterTitle: "National Investment Trust",
-    text: "Placeholder text. Project summary goes here.",
-  },
-  {
-    label: "Project",
-    title: "EventBridge AI",
-    coverLines: ["Event", "Bridge", "AI"],
-    topics: ["AI"],
-    art: "path",
-    colors: { cover: "#e2daf0", type: "#171412", spine: "#b4a6d8" },
-    chapter: "Project",
-    chapterTitle: "Final Year Project",
-    text: "Placeholder text. Project summary goes here.",
-  },
-  {
-    label: "Project",
-    title: "AI Vehicle Classification",
-    coverLines: ["Vehicle", "Classi-", "fication"],
-    topics: ["AI"],
-    art: "days",
-    colors: { cover: "#d3e6f1", type: "#171412", spine: "#a3c8de" },
-    chapter: "Project",
-    chapterTitle: "Machine Learning",
-    text: "Placeholder text. Project summary goes here.",
-  },
-];
+import { projects } from "@/content/projects";
+import { withScreenshots } from "@/lib/project-screenshots";
 
 export default function Home() {
+  const projectsWithScreenshots = withScreenshots(projects);
+
   return (
     <Elias
       brand={{ name: "Hashir", href: "#top" }}
@@ -70,8 +26,8 @@ export default function Home() {
         headline: ["Placeholder headline", "line two goes", "here."],
         description: "Placeholder description. One or two lines about what I build.",
       }}
-      books={PLACEHOLDER_BOOKS}
-      bookCard={{ href: "#projects", open: "Open", close: "Close and show the next project", folio: "1" }}
+      projects={projectsWithScreenshots}
+      projectCard={{ href: "#projects", open: "Open", close: "Close and show the next project" }}
       letter={{
         eyebrow: "Commit log",
         greeting: "git commit -m",

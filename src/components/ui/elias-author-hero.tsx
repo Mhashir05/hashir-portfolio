@@ -18,6 +18,7 @@ import type { PointerEvent as ReactPointerEvent, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
+import Image from 'next/image'
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array< string | false | null | undefined >) => classes.filter(Boolean).join(' ')
@@ -33,25 +34,15 @@ export interface EliasNavItem {
   active?: boolean
 }
 
-export interface EliasBook {
-  /** Small label under the book, e.g. "The Latest Book" */
+export interface EliasProject {
+  slug: string
   label: string
-  /** Book title, printed on the spine and used for the accessible name */
   title: string
-  /** The cover title, broken by hand into lines */
-  coverLines: string[]
-  /** Topics listed next to the label */
-  topics: string[]
-  /** Which built-in pastel cover illustration to draw */
-  art: 'sunrise' | 'lamp' | 'path' | 'days'
-  /** Cover paper, cover type and spine colours (any CSS colour) */
-  colors: { cover: string; type: string; spine: string }
-  /** Eyebrow of the first page, e.g. "Chapter one" */
-  chapter: string
-  /** Title of the first chapter */
-  chapterTitle: string
-  /** Opening text shown on the first page when the book is open */
-  text: string
+  summary: string
+  stack: string[]
+  screenshot?: string
+  liveUrl?: string
+  githubUrl?: string
 }
 
 export interface EliasLetter {
@@ -82,19 +73,16 @@ export interface EliasSocialLink {
 
 export interface EliasMotion {
   /** When each part starts revealing, in seconds after the splash opens */
-  delays: { nav: number; first: number; last: number; portrait: number; book: number; pad: number; intro: number; socials: number }
+  delays: { nav: number; first: number; last: number; portrait: number; laptop: number; pad: number; intro: number; socials: number }
   /** Gap between one letter of the name rising and the next, in seconds */
   letterStagger: number
   /** How far each layer drifts as the cursor crosses the hero, in px */
   depth: { portrait: number; first: number; last: number }
   /** The self-writing letter, in seconds */
   letter: { perCharacter: number; pauseAfterPunctuation: number; beforeSeal: number; press: number; sealHold: number }
-  /** How far the book turns toward the cursor, in degrees */
-  bookTilt: number
-  /** How far the cover swings open on hover, in degrees */
-  bookOpen: number
-  /** How long each book rests before the next slides in, in seconds */
-  bookCycle: number
+  laptopTilt: number
+  lidPeek: number
+  projectCycle: number
   /** The ink spotlight: radius in px and the delay before it opens, in seconds */
   spotlight: { radius: number; readyAfter: number }
   /** The custom cursor sizes in px and the label shown over the book */
@@ -135,10 +123,8 @@ export interface EliasProps {
   intro?: { roles: string[]; headline: string[]; description: string }
   /** The cut-out portrait (transparent, cropped at the waist); omit to render without one */
   portrait?: { src: string; alt: string; width: number; height: number }
-  /** Books shown one at a time in the book card; omit to hide the card. Default: none */
-  books?: EliasBook[]
-  /** Link and labels shared by the book card. Default: empty */
-  bookCard?: { href: string; open: string; close: string; folio: string }
+  projects?: EliasProject[]
+  projectCard?: { href: string; open: string; close: string }
   /** The self-writing letter to tomorrow; omit to hide it */
   letter?: EliasLetter
   /** Social links at the bottom. Default: none */
@@ -159,15 +145,15 @@ export interface EliasProps {
 const EASE = [0.16, 1, 0.3, 1] as const
 
 const DEFAULT_MOTION: EliasMotion = {
-  delays: { nav: 0, first: 0.1, last: 0.25, portrait: 0.4, book: 0.6, pad: 0.7, intro: 0.8, socials: 1.15 },
+  delays: { nav: 0, first: 0.1, last: 0.25, portrait: 0.4, laptop: 0.6, pad: 0.7, intro: 0.8, socials: 1.15 },
   letterStagger: 0.055,
   depth: { portrait: 14, first: 6, last: 9 },
   letter: { perCharacter: 0.075, pauseAfterPunctuation: 0.36, beforeSeal: 1.4, press: 0.8, sealHold: 4.8 },
-  bookTilt: 14,
-  bookOpen: 34,
-  bookCycle: 3,
+  laptopTilt: 14,
+  lidPeek: 16,
+  projectCycle: 3,
   spotlight: { radius: 145, readyAfter: 2.1 },
-  cursor: { dot: 10, ring: 44, disc: 72, readLabel: 'Click' }
+  cursor: { dot: 10, ring: 44, disc: 72, readLabel: 'Open' }
 }
 
 const DEFAULT_SPLASH: EliasSplash = {
@@ -195,8 +181,8 @@ interface EliasContextValue {
   NAME: { first: string; last: string }
   INTRO: { roles: string[]; headline: string[]; description: string }
   IMAGES: { portrait: { src: string; alt: string; width: number; height: number } | undefined }
-  BOOKS: EliasBook[]
-  BOOK_CARD: { href: string; open: string; close: string; folio: string }
+  PROJECTS: EliasProject[]
+  PROJECT_CARD: { href: string; open: string; close: string }
   LETTER: EliasLetter
   SOCIAL_LINKS: EliasSocialLink[]
   MOTION: EliasMotion
@@ -235,7 +221,6 @@ const IntroContext = createContext(true)
 
 const useIntroStarted = () => useContext(IntroContext)
 
-// Whether the hero is on screen in a visible tab; the self-running loops (letter, books) hold while it isn't
 const OnScreenContext = createContext(true)
 
 const useHeroOnScreen = () => useContext(OnScreenContext)
@@ -298,93 +283,6 @@ const AuthorInkFilters = (props: SVGProps< SVGSVGElement >) => {
         <feMorphology in='SourceAlpha' operator='erode' radius='2' result='inside' />
         <feComposite in='SourceGraphic' in2='inside' operator='out' />
       </filter>
-    </svg>
-  )
-}
-
-
-
-// Cover art for Small Days, Long Life: a calendar of small days in sky blue, with one day marked in coral
-const AuthorCoverDays = (props: SVGProps< SVGSVGElement >) => {
-  // Five days across, four weeks down; the marked day sits in the third week
-  const days = Array.from({ length: 20 }, (_, index) => ({
-    x: 20 + (index % 5) * 15,
-    y: 84 + Math.floor(index / 5) * 11,
-    marked: index === 12
-  }))
-
-  return (
-    <svg viewBox='0 0 100 139' preserveAspectRatio='xMidYMid slice' aria-hidden {...props}>
-      <rect width='100' height='139' fill='#d3e6f1' />
-      {days.map(day => (
-        <circle
-          key={`${day.x}-${day.y}`}
-          cx={day.x}
-          cy={day.y}
-          r={day.marked ? 5 : 3.4}
-          fill={day.marked ? '#ff9f80' : '#a3c8de'}
-        />
-      ))}
-    </svg>
-  )
-}
-
-
-
-// Cover art for Deep Work, Light Life: a stack of books under the warm round glow of a desk lamp, in sage
-const AuthorCoverLamp = (props: SVGProps< SVGSVGElement >) => {
-  return (
-    <svg viewBox='0 0 100 139' preserveAspectRatio='xMidYMid slice' aria-hidden {...props}>
-      <rect width='100' height='139' fill='#d3e3d2' />
-      <circle cx='70' cy='86' r='30' fill='#e6efdf' />
-      <circle cx='70' cy='86' r='14' fill='#f6efd9' />
-      <rect x='12' y='112' width='56' height='10' rx='1.5' fill='#8fb59a' />
-      <rect x='18' y='102' width='46' height='10' rx='1.5' fill='#a9c8b1' />
-      <rect x='14' y='92' width='40' height='10' rx='1.5' fill='#f2e9d6' />
-      <rect x='0' y='122' width='100' height='17' fill='#bcd4bd' />
-    </svg>
-  )
-}
-
-
-
-// Cover art for Notes on Being Here: a winding walking path with footsteps along it and a pale moon, in lavender
-const AuthorCoverPath = (props: SVGProps< SVGSVGElement >) => {
-  return (
-    <svg viewBox='0 0 100 139' preserveAspectRatio='xMidYMid slice' aria-hidden {...props}>
-      <rect width='100' height='139' fill='#e2daf0' />
-      <circle cx='84' cy='30' r='7' fill='#f6f1fb' />
-      <path
-        d='M92 139c-10-14-34-14-30-28s24-12 14-26-46-6-50-18'
-        fill='none'
-        stroke='#b4a6d8'
-        strokeWidth='8'
-        strokeLinecap='round'
-      />
-      <g fill='#f6f1fb'>
-        <circle cx='79' cy='128' r='1.6' />
-        <circle cx='65' cy='116' r='1.6' />
-        <circle cx='73' cy='100' r='1.6' />
-        <circle cx='60' cy='88' r='1.6' />
-        <circle cx='42' cy='82' r='1.6' />
-      </g>
-    </svg>
-  )
-}
-
-
-
-// Cover art for A More Intentional Life: a soft peach sun rising over a ruled horizon
-const AuthorCoverSunrise = (props: SVGProps< SVGSVGElement >) => {
-  return (
-    <svg viewBox='0 0 100 139' preserveAspectRatio='xMidYMid slice' aria-hidden {...props}>
-      <rect width='100' height='139' fill='#f8dccb' />
-      <circle cx='50' cy='96' r='38' fill='#fbe7da' />
-      <path d='M20 96a30 30 0 0 1 60 0Z' fill='#ff9f80' />
-      <rect y='96' width='100' height='43' fill='#f3c7ae' />
-      <rect x='14' y='104' width='72' height='2.4' rx='1.2' fill='#eab295' />
-      <rect x='24' y='112' width='52' height='2.4' rx='1.2' fill='#eab295' />
-      <rect x='34' y='120' width='32' height='2.4' rx='1.2' fill='#eab295' />
     </svg>
   )
 }
@@ -545,7 +443,7 @@ const TRAIL_SPRING = { stiffness: 420, damping: 34, mass: 0.5 }
 
 const modeFor = (target: EventTarget | null): CursorMode => {
   if (!(target instanceof Element)) return 'dot'
-  if (target.closest('.ea-book-frame')) return 'read'
+  if (target.closest('.ea-laptop-frame')) return 'read'
   if (target.closest('a, button')) return 'link'
 
   return 'dot'
@@ -1250,42 +1148,67 @@ const TomorrowLetter = () => {
 
 
 
-// Each book's pastel cover illustration, by the art name its entry in BOOKS gives
-const COVER_ART = { sunrise: AuthorCoverSunrise, lamp: AuthorCoverLamp, path: AuthorCoverPath, days: AuthorCoverDays }
-
 const TURN_SPRING = { stiffness: 160, damping: 20, mass: 0.7 }
 
-// Opening is slower and heavier than the hover turn, like a real cover swinging over
 const OPEN_SPRING = { stiffness: 90, damping: 17, mass: 0.9 }
 
-// How the book rests: turned a little so its orange spine shows, tipped back slightly as if standing on a shelf
-const REST = { rotateY: -24, rotateX: 6 }
+const REST = { tilt: 52, spin: 16, lift: 3 }
 
-/**
- * The author's books, one at a time, each built in code as a real hardcover: cover, spine, page edges and back.
- * It turns toward a mouse and its cover lifts on hover. A click opens it where it stands: it turns to face the
- * reader, the cover swings over to the chapter and the first page shows its opening. A second click closes it,
- * and the book slides away as the next one arrives, round and round.
- */
-const FeaturedBook = () => {
-  // Context
-  const { BOOK_CARD, BOOKS, MOTION, NAME } = useElias()
+const OPEN_POSE = { tilt: 74, lid: 104, lift: 25, scale: 0.94 }
 
-  // States
+const LID_TONES = [
+  { lid: '#f8dccb', type: '#171412' },
+  { lid: '#d3e3d2', type: '#171412' },
+  { lid: '#e2daf0', type: '#171412' },
+  { lid: '#d3e6f1', type: '#171412' }
+]
+
+const SCREEN_CHIPS = 4
+
+type LaptopScreenProps = { project: EliasProject }
+
+const LaptopScreen = ({ project }: LaptopScreenProps) => {
+  const chips = project.stack.slice(0, SCREEN_CHIPS)
+  const more = project.stack.length - chips.length
+
+  return (
+    <span className='ea-laptop-display'>
+      {project.screenshot ? (
+        <Image src={project.screenshot} alt='' fill sizes='(min-width: 1024px) 360px, 90vw' className='ea-laptop-shot' />
+      ) : (
+        <span className='ea-laptop-placeholder'>
+          <span className='ea-laptop-browser'>
+            <span />
+            <span />
+            <span />
+            <span className='ea-laptop-url'>{`${project.slug}.app`}</span>
+          </span>
+          <span className='ea-laptop-placeholder-title font-ea-display'>{project.title}</span>
+        </span>
+      )}
+      <span className='ea-laptop-chips'>
+        {chips.map(item => (
+          <span key={item} className='ea-laptop-chip'>
+            {item}
+          </span>
+        ))}
+        {more > 0 && <span className='ea-laptop-chip'>{`+${more}`}</span>}
+      </span>
+    </span>
+  )
+}
+
+const FeaturedLaptop = () => {
+  const { MOTION, NAME, PROJECT_CARD, PROJECTS } = useElias()
+
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
-
-  // Set once the first swap happens: from then on a book arrives by sliding in, without the page-load entrance
   const [cycled, setCycled] = useState(false)
-
-  // While the pointer is over the card the slideshow holds on the current book
   const [hovered, setHovered] = useState(false)
 
-  // Refs
   const swapRef = useRef< number | null >(null)
   const shownRef = useRef< { index: number; ms: number } | null >(null)
 
-  // Hooks
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
@@ -1299,55 +1222,50 @@ const FeaturedBook = () => {
   const springPeek = useSpring(peek, TURN_SPRING)
   const springOpen = useSpring(openness, OPEN_SPRING)
 
-  // Closed, the book rests at an angle and follows the cursor; open, it faces forward with only a slight sway
-  const rotateY = useTransform(
-    [springX, springOpen],
-    ([x, o]: number[]) => (REST.rotateY + x * MOTION.bookTilt) * (1 - o) + x * 3 * o
-  )
-
   const rotateX = useTransform(
     [springY, springOpen],
-    ([y, o]: number[]) => (REST.rotateX - y * MOTION.bookTilt * 0.5) * (1 - o) - y * 2 * o
+    ([y, o]: number[]) => (REST.tilt - y * MOTION.laptopTilt * 0.6) * (1 - o) + (OPEN_POSE.tilt - y * 2) * o
   )
 
-  // Slides over by half its width as it opens, so the two-page spread sits centred in the card
-  const shiftX = useTransform(springOpen, value => `${value * 50}%`)
-  const scale = useTransform(springOpen, value => 1 + value * 0.2)
-  const shadowScale = useTransform(springOpen, value => 1 + value * 1.1)
+  const rotateZ = useTransform(
+    [springX, springOpen],
+    ([x, o]: number[]) => (REST.spin - x * MOTION.laptopTilt) * (1 - o) - x * 3 * o
+  )
 
-  const coverRotate = useTransform(
+  const shiftY = useTransform(springOpen, value => `${REST.lift + value * (OPEN_POSE.lift - REST.lift)}cqh`)
+  const scale = useTransform(springOpen, value => 1 + value * (OPEN_POSE.scale - 1))
+  const shadowScale = useTransform(springOpen, value => 1 + value * 0.35)
+
+  const lidRotate = useTransform(
     [springPeek, springOpen],
-    ([p, o]: number[]) => -Math.max(p * MOTION.bookOpen, o * 178)
+    ([p, o]: number[]) => Math.max(p * MOTION.lidPeek, o * OPEN_POSE.lid)
   )
 
-  // Vars
   const turnActive = finePointer && !reduceMotion
   const { delays } = MOTION
-  const book = BOOKS[index]
-  const CoverArt = COVER_ART[book.art as keyof typeof COVER_ART]
+  const project = PROJECTS[index]
+  const tone = LID_TONES[index % LID_TONES.length]
+  const external = Boolean(project.liveUrl)
 
-  // The cover's colours, handed to the book's CSS so one set of styles draws every cover
-  const coverStyle = {
-    rotateY,
+  const laptopStyle = {
     rotateX,
-    x: shiftX,
+    rotateZ,
+    y: shiftY,
     scale,
-    '--ea-cover': book.colors.cover,
-    '--ea-cover-type': book.colors.type,
-    '--ea-spine': book.colors.spine
+    '--ea-lid': tone.lid,
+    '--ea-lid-type': tone.type
   } as MotionStyle
 
-  const closeBook = () => {
+  const closeLaptop = () => {
     setOpen(false)
     openness.set(0)
   }
 
-  // Escape closes the open book without moving on; the pending swap is cancelled if the card goes away
   useEffect(() => {
     if (!open) return
 
     const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeBook()
+      if (event.key === 'Escape') closeLaptop()
     }
 
     window.addEventListener('keydown', handleKey)
@@ -1361,7 +1279,6 @@ const FeaturedBook = () => {
     }
   }, [])
 
-  // Closed: opens the book. Open: closes it, and once the cover has shut the next book takes its place
   const handleClick = () => {
     peek.set(0)
 
@@ -1375,23 +1292,19 @@ const FeaturedBook = () => {
       return
     }
 
-    closeBook()
+    closeLaptop()
 
     if (reduceMotion) springOpen.jump(0)
 
     swapRef.current = window.setTimeout(
       () => {
         setCycled(true)
-        setIndex(current => (current + 1) % BOOKS.length)
+        setIndex(current => (current + 1) % PROJECTS.length)
       },
       reduceMotion ? 0 : 650
     )
   }
 
-  /**
-   * The books slide on by themselves, one every few seconds, unless the card is hovered or a book is open. Off
-   * screen or in a hidden tab the wait holds, and shownRef keeps how long the book had been shown
-   */
   useEffect(() => {
     if (!started || hovered || open || reduceMotion || !onScreen) return
 
@@ -1401,18 +1314,17 @@ const FeaturedBook = () => {
     const timer = window.setTimeout(
       () => {
         setCycled(true)
-        setIndex(current => (current + 1) % BOOKS.length)
+        setIndex(current => (current + 1) % PROJECTS.length)
       },
-      Math.max(0, MOTION.bookCycle * 1000 - shown)
+      Math.max(0, MOTION.projectCycle * 1000 - shown)
     )
 
     return () => {
       shownRef.current = { index, ms: performance.now() - begun }
       window.clearTimeout(timer)
     }
-  }, [started, hovered, open, reduceMotion, onScreen, index])
+  }, [started, hovered, open, reduceMotion, onScreen, index, PROJECTS.length, MOTION.projectCycle])
 
-  // A hover or an open book starts the next wait from the beginning
   useEffect(() => {
     shownRef.current = null
   }, [hovered, open])
@@ -1440,87 +1352,74 @@ const FeaturedBook = () => {
   }
 
   return (
-    <figure className='ea-book'>
+    <figure className='ea-laptop'>
       <m.button
         type='button'
         aria-expanded={open}
-        aria-label={`${open ? BOOK_CARD.close : BOOK_CARD.open} ${book.title}`}
-        className='ea-book-frame block w-full overflow-hidden'
+        aria-label={`${open ? PROJECT_CARD.close : PROJECT_CARD.open} ${project.title}`}
+        className='ea-laptop-frame block w-full overflow-hidden'
         initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
         animate={started ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined}
-        transition={reveal(reduceMotion, delays.book, 1.05)}
+        transition={reveal(reduceMotion, delays.laptop, 1.05)}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onClick={handleClick}
       >
-        <span aria-hidden className='ea-book-stage'>
-          <m.span className='ea-book-shadow' style={{ scaleX: shadowScale }} />
+        <span aria-hidden className='ea-laptop-stage'>
+          <m.span className='ea-laptop-shadow' style={{ scaleX: shadowScale }} />
 
-          {/* A carousel: the book glides out to the left while the next glides in from the right, side by side */}
           <AnimatePresence initial={false}>
             <m.span
               key={index}
-              className='ea-book-slot'
+              className='ea-laptop-slot'
               initial={{ transform: 'translateX(100%)' }}
               animate={{ transform: 'translateX(0%)' }}
               exit={{ transform: 'translateX(-100%)' }}
               transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
             >
               <m.span
-                className='ea-book-3d'
-                style={coverStyle}
-                initial={cycled ? false : { y: '18%', opacity: 0 }}
-                animate={started ? { y: '0%', opacity: 1 } : undefined}
-                transition={reveal(reduceMotion, delays.book + 0.35, 1.1)}
+                className='ea-laptop-rise'
+                initial={cycled ? false : { transform: 'translateY(40%)' }}
+                animate={started ? { transform: 'translateY(0%)' } : undefined}
+                transition={reveal(reduceMotion, delays.laptop + 0.35, 1.1)}
               >
-                <span className='ea-book-back' />
-                <span className='ea-book-edge' />
-                <span className='ea-book-spine'>
-                  <span>{book.title}</span>
-                </span>
-                <span className='ea-book-page'>
-                  <span className='ea-book-page-text'>{book.text}</span>
-                  <span className='ea-book-folio'>{BOOK_CARD.folio}</span>
-                </span>
-                {/* The hinge holds the cover at the book's front face; the cover inside it swings over */}
-                <span className='ea-book-hinge'>
-                  <m.span className='ea-book-cover' style={{ rotateY: coverRotate }}>
-                    <span className='ea-book-cover-front'>
-                      <CoverArt className='ea-book-art' />
-                      <span className='ea-book-title font-ea-display'>
-                        {book.coverLines.map(line => (
-                          <span key={line} className='block'>
-                            {line}
-                          </span>
-                        ))}
+                <m.span className='ea-laptop-3d' style={laptopStyle}>
+                  <span className='ea-laptop-front' />
+                  <span className='ea-laptop-deck'>
+                    <span className='ea-laptop-keys' />
+                    <span className='ea-laptop-pad' />
+                  </span>
+                  <span className='ea-laptop-hinge'>
+                    <m.span className='ea-laptop-lid' style={{ rotateX: lidRotate }}>
+                      <span className='ea-laptop-lid-back'>
+                        <span className='ea-laptop-lid-title font-ea-display'>{project.title}</span>
+                        <span className='ea-laptop-lid-byline'>
+                          <span aria-hidden className='ea-laptop-lid-dot' />
+                          <span>{`${NAME.first} ${NAME.last}`.trim()}</span>
+                        </span>
                       </span>
-                      <span className='ea-book-byline'>
-                        <span>{`${NAME.first} ${NAME.last}`.trim()}</span>
+                      <span className='ea-laptop-screen'>
+                        <LaptopScreen project={project} />
                       </span>
-                    </span>
-                    {/* The inside of the cover, facing the reader once it has swung over: the chapter's opening */}
-                    <span className='ea-book-cover-inside'>
-                      <span className='ea-book-page-chapter'>{book.chapter}</span>
-                      <span className='ea-book-inside-title font-ea-display'>{book.chapterTitle}</span>
-                    </span>
-                  </m.span>
-                </span>
+                    </m.span>
+                  </span>
+                </m.span>
               </m.span>
             </m.span>
           </AnimatePresence>
         </span>
       </m.button>
       <p className='sr-only' aria-live='polite'>
-        {open ? `${book.title}. ${book.chapter}: ${book.chapterTitle}. ${book.text}` : ''}
+        {open ? `${project.title}. ${project.summary} Built with ${project.stack.join(', ')}.` : ''}
       </p>
 
-      <figcaption className='ea-book-caption flex items-center gap-3'>
+      <figcaption className='ea-laptop-caption flex items-center gap-3'>
         <m.span
-          className='ea-book-label text-ea-ink mr-auto text-[15px] font-medium whitespace-nowrap'
+          className='ea-laptop-label text-ea-ink mr-auto text-[15px] font-medium whitespace-nowrap'
           initial={{ opacity: 0, transform: 'translateX(-12px)' }}
           animate={started ? { opacity: 1, transform: 'translateX(0px)' } : undefined}
-          transition={reveal(reduceMotion, delays.book + 0.45, 0.8)}
+          transition={reveal(reduceMotion, delays.laptop + 0.45, 0.8)}
         >
           <m.span
             key={index}
@@ -1528,14 +1427,14 @@ const FeaturedBook = () => {
             initial={{ opacity: 0, transform: 'translateY(6px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
           >
-            {book.label}
+            {project.label}
           </m.span>
         </m.span>
         <m.span
-          className='ea-book-topics text-ea-muted text-[13px] whitespace-nowrap'
+          className='ea-laptop-topics text-ea-muted text-[13px] whitespace-nowrap'
           initial={{ opacity: 0 }}
           animate={started ? { opacity: 1 } : undefined}
-          transition={reveal(reduceMotion, delays.book + 0.6, 0.8)}
+          transition={reveal(reduceMotion, delays.laptop + 0.6, 0.8)}
         >
           <m.span
             key={index}
@@ -1543,27 +1442,28 @@ const FeaturedBook = () => {
             initial={{ opacity: 0, transform: 'translateY(6px)' }}
             animate={{ opacity: 1, transform: 'translateY(0px)' }}
           >
-            {book.topics.map((topic, position) => (
-              <Fragment key={topic}>
+            {project.stack.slice(0, 2).map((item, position) => (
+              <Fragment key={item}>
                 {position > 0 && (
                   <span aria-hidden className='text-ea-accent'>
                     {' / '}
                   </span>
                 )}
-                {topic}
+                {item}
               </Fragment>
             ))}
           </m.span>
         </m.span>
         <m.a
-          href={BOOK_CARD.href}
-          aria-label={`Read about ${book.title}`}
-          className='ea-book-arrow relative shrink-0 rounded-full after:absolute after:-inset-2'
+          href={project.liveUrl ?? PROJECT_CARD.href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noreferrer' : undefined}
+          aria-label={external ? `Visit ${project.title}` : `Read about ${project.title}`}
+          className='ea-laptop-arrow relative shrink-0 rounded-full after:absolute after:-inset-2'
           initial={{ transform: 'scale(0) rotate(-90deg)' }}
           animate={started ? { transform: 'scale(1) rotate(0deg)' } : undefined}
-          transition={reveal(reduceMotion, delays.book + 0.7, 0.7)}
+          transition={reveal(reduceMotion, delays.laptop + 0.7, 0.7)}
         >
-          {/* The same tilted arrow disc as the CONTACT button, swapping its arrow when the book is hovered */}
           <span className='ea-cta-mark ea-cta-diagonal'>
             <ArrowUpRightIcon aria-hidden className='ea-cta-arrow ea-cta-arrow-out' strokeWidth={2} />
             <ArrowUpRightIcon aria-hidden className='ea-cta-arrow ea-cta-arrow-in' strokeWidth={2} />
@@ -1595,7 +1495,7 @@ const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
  */
 const HeroSection = () => {
   // Context
-  const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, REDUCED } = useElias()
+  const { IMAGES, LETTER: letter, MOTION, NAME, PROJECTS, REDUCED } = useElias()
 
   // States
   const [opened, setOpened] = useState(false)
@@ -1804,7 +1704,7 @@ const HeroSection = () => {
             <AuthorIntro />
             <OnScreenContext.Provider value={onScreen}>
               {letter.messages.length > 0 && <TomorrowLetter />}
-              {BOOKS.length > 0 && <FeaturedBook />}
+              {PROJECTS.length > 0 && <FeaturedLaptop />}
             </OnScreenContext.Provider>
             <SocialLinks />
           </m.div>
@@ -2185,7 +2085,7 @@ const BLOCK_CSS = `
     'figure'
     'intro'
     'pad'
-    'book'
+    'laptop'
     'socials';
   row-gap: 40px;
 }
@@ -2306,11 +2206,11 @@ const BLOCK_CSS = `
   line-height: 1.55;
 }
 
-.ea-book {
-  grid-area: book;
+.ea-laptop {
+  grid-area: laptop;
 }
 
-.ea-book-frame {
+.ea-laptop-frame {
   position: relative;
   aspect-ratio: 324 / 207;
   border-radius: 10px;
@@ -2318,7 +2218,7 @@ const BLOCK_CSS = `
   container-type: size;
 }
 
-.ea-book-caption {
+.ea-laptop-caption {
   margin-top: 12px;
 }
 
@@ -2331,7 +2231,7 @@ const BLOCK_CSS = `
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'figure figure'
-      'intro book'
+      'intro laptop'
       'pad pad'
       'socials socials';
     column-gap: 32px;
@@ -2867,8 +2767,7 @@ const BLOCK_CSS = `
     text-wrap: pretty;
   }
 
-  /* Its image spans ELIAS's upper 200px and its caption ends just above MONROE */
-  .ea-book {
+  .ea-laptop {
     position: absolute;
     z-index: 1;
     top: var(--ea-top);
@@ -2876,25 +2775,22 @@ const BLOCK_CSS = `
     width: calc(344 * var(--ea-u));
   }
 
-  .ea-book-frame {
+  .ea-laptop-frame {
+    height: calc(200 * var(--ea-u));
+    aspect-ratio: auto;
     border-radius: calc(12 * var(--ea-u));
   }
 
-  .ea-book-frame {
-    height: calc(200 * var(--ea-u));
-    aspect-ratio: auto;
-  }
-
-  .ea-book-caption {
+  .ea-laptop-caption {
     gap: calc(10 * var(--ea-u));
     margin-top: calc(8 * var(--ea-u));
   }
 
-  .ea-book-label {
+  .ea-laptop-label {
     font-size: max(12px, 14 * var(--ea-u));
   }
 
-  .ea-book-topics {
+  .ea-laptop-topics {
     font-size: max(11px, 12.5 * var(--ea-u));
   }
 
@@ -2909,19 +2805,11 @@ const BLOCK_CSS = `
   }
 }
 
-/**
- * Hover feedback, only where the device can hover: a hairline drawn in from the left and wiped out to the
- * right, the contact button filling with ink from below, and the book's arrow swapping for a fresh one
- */
 .ea-link {
   position: relative;
 }
 
-/**
- * The book's arrow is the CONTACT disc at a smaller size, shrinking with the composition on a smaller desktop
- * so the caption always clears the top of MONROE (--ea-u exists only there; elsewhere it stays 28px)
- */
-.ea-book-arrow .ea-cta-mark {
+.ea-laptop-arrow .ea-cta-mark {
   --ea-cta-mark: clamp(22px, 28 * var(--ea-u, 1px), 28px);
 }
 
@@ -2943,11 +2831,11 @@ const BLOCK_CSS = `
     transform-origin: left;
   }
 
-  .ea-book:hover .ea-book-arrow .ea-cta-arrow-out {
+  .ea-laptop:hover .ea-laptop-arrow .ea-cta-arrow-out {
     transform: translate(160%, -160%);
   }
 
-  .ea-book:hover .ea-book-arrow .ea-cta-arrow-in {
+  .ea-laptop:hover .ea-laptop-arrow .ea-cta-arrow-in {
     transform: translate(0, 0);
   }
 }
@@ -2973,213 +2861,232 @@ const BLOCK_CSS = `
   cursor: none;
 }
 
-/**
- * The code-built hardcover, sized from its frame (cqh) so it keeps its proportion at every width. It is a box:
- * back, page edges, orange spine, the first page, and a cover hinged on its left edge so it can swing open.
- */
-/**
- * Holds one book while it slides in or out, so the book's own turning and opening stay independent of the swap.
- * Each fills the card, so the leaving and arriving books share the same place as they pass.
- */
-.ea-book-slot {
+.ea-laptop-stage {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  transform-style: preserve-3d;
-}
-
-/* Left-aligned like a printed page, rather than centred like the button the book sits in */
-.ea-book-stage {
-  position: absolute;
-  inset: 0;
   text-align: left;
-  display: grid;
-  place-items: center;
   perspective: 900px;
 }
 
-.ea-book-shadow {
+.ea-laptop-slot,
+.ea-laptop-rise {
   position: absolute;
-  bottom: 9cqh;
-  width: 46cqh;
-  height: 7cqh;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(23 20 18 / 0.35), transparent);
-  filter: blur(4px);
-}
-
-.ea-book-3d {
-  --ea-book-depth: 9cqh;
-  position: relative;
-  display: block;
-  height: 74cqh;
-  aspect-ratio: 0.72;
-  transform-style: preserve-3d;
-}
-
-.ea-book-3d > span {
-  position: absolute;
-}
-
-.ea-book-back {
-  display: block;
   inset: 0;
-  border-radius: 2px 5px 5px 2px;
-  background: color-mix(in srgb, var(--ea-cover, #171412) 78%, black);
-  transform: translateZ(calc(var(--ea-book-depth) / -2));
-}
-
-/* The page block's fore-edge, finely ruled like stacked leaves */
-.ea-book-edge {
-  display: block;
-  top: 2%;
-  right: 0;
-  width: var(--ea-book-depth);
-  height: 96%;
-  background: repeating-linear-gradient(to right, #f3eee6 0 1.5px, #ddd5c8 1.5px 2.5px);
-  transform: translateX(50%) rotateY(90deg);
-}
-
-.ea-book-spine {
-  top: 0;
-  left: 0;
-  width: var(--ea-book-depth);
-  height: 100%;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  background: var(--ea-spine, var(--color-ea-accent));
-  transform: translateX(-50%) rotateY(-90deg);
+  transform-style: preserve-3d;
 }
 
-.ea-book-spine > span {
-  color: var(--ea-cover-type, var(--color-ea-ink));
-  font-size: 3.4cqh;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: rotate(90deg);
-}
-
-.ea-book-page {
-  inset: 2% 3% 2% 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2.5cqh;
-  padding: 0 10% 0 14%;
-  background: linear-gradient(to right, rgb(23 20 18 / 0.12), transparent 14%), #fbf9f5;
-  transform: translateZ(calc(var(--ea-book-depth) / 2 - 2px));
-}
-
-.ea-book-page-chapter {
-  color: var(--color-ea-accent);
-  font-size: 3cqh;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.ea-book-page-text {
-  color: #2a2522;
-  font-size: 3.8cqh;
-  line-height: 1.5;
-}
-
-.ea-book-folio {
+.ea-laptop-shadow {
   position: absolute;
-  bottom: 6%;
+  bottom: 12cqh;
+  width: 92cqh;
+  height: 12cqh;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(23 20 18 / 0.3), transparent);
+  filter: blur(5px);
+}
+
+.ea-laptop-3d {
+  --ea-deck: #ddd7ce;
+  position: relative;
+  display: block;
+  width: 92cqh;
+  aspect-ratio: 1.6;
+  transform-style: preserve-3d;
+}
+
+.ea-laptop-3d > span {
+  position: absolute;
+}
+
+.ea-laptop-deck {
+  inset: 0;
+  border-radius: 1.6cqh;
+  background: linear-gradient(to bottom, #e4dfd7, var(--ea-deck));
+  box-shadow: inset 0 0 0 1px rgb(23 20 18 / 0.08);
+}
+
+.ea-laptop-keys {
+  position: absolute;
+  inset: 9% 7% auto;
+  height: 46%;
+  border-radius: 0.8cqh;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(100% / 14 - 0.35cqh), var(--ea-deck) calc(100% / 14 - 0.35cqh) calc(100% / 14)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(100% / 5 - 0.35cqh), var(--ea-deck) calc(100% / 5 - 0.35cqh) calc(100% / 5)),
+    #3a3532;
+}
+
+.ea-laptop-pad {
+  position: absolute;
+  bottom: 8%;
+  left: 32%;
+  width: 36%;
+  height: 26%;
+  border-radius: 1cqh;
+  background: #d2cbc1;
+  box-shadow: inset 0 0 0 1px rgb(23 20 18 / 0.06);
+}
+
+.ea-laptop-front {
+  top: 100%;
   left: 0;
-  right: 0;
-  color: var(--color-ea-muted);
-  font-size: 3cqh;
-  text-align: center;
+  width: 100%;
+  height: 2.4cqh;
+  border-radius: 0 0 1.6cqh 1.6cqh;
+  background: #c4bdb2;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
 }
 
-/* Motion writes the cover's whole transform as it swings, so the front-face depth lives on this wrapper */
-.ea-book-hinge {
+.ea-laptop-hinge {
   inset: 0;
-  transform: translateZ(calc(var(--ea-book-depth) / 2));
+  transform: translateZ(0.8cqh);
   transform-style: preserve-3d;
 }
 
-.ea-book-cover {
+.ea-laptop-lid {
   position: absolute;
   inset: 0;
-  transform-origin: left center;
+  transform-origin: top center;
   transform-style: preserve-3d;
 }
 
-/* The cover's two faces: the dark front, and the inside that faces the reader once the cover has swung over */
-.ea-book-cover-front,
-.ea-book-cover-inside {
+.ea-laptop-lid-back,
+.ea-laptop-screen {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
+  border-radius: 1.6cqh;
+  overflow: hidden;
   backface-visibility: hidden;
 }
 
-.ea-book-cover-front {
+.ea-laptop-lid-back {
   justify-content: space-between;
-  padding: 11% 10% 9%;
-  border-radius: 2px 5px 5px 2px;
-  overflow: hidden;
-  background: var(--ea-cover, var(--color-ea-ink));
-  color: var(--ea-cover-type, var(--color-ea-page));
-  box-shadow: inset 3px 0 0 rgb(255 255 255 / 0.25);
+  padding: 7% 8%;
+  background: var(--ea-lid, var(--color-ea-paper));
+  color: var(--ea-lid-type, var(--color-ea-ink));
+  box-shadow: inset 0 0 0 1px rgb(23 20 18 / 0.08);
+  transform: translateZ(0.6cqh);
 }
 
-.ea-book-cover-inside {
-  justify-content: center;
-  gap: 2.5cqh;
-  padding: 0 12%;
-  border-radius: 5px 2px 2px 5px;
-  background: linear-gradient(to left, rgb(23 20 18 / 0.12), transparent 14%), #fbf9f5;
-  transform: rotateY(180deg);
-}
-
-.ea-book-inside-title {
-  color: var(--color-ea-ink);
-  font-size: 8cqh;
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-.ea-book-title {
-  font-size: 9.6cqh;
+.ea-laptop-lid-title {
+  max-width: 80%;
+  font-size: 7.4cqh;
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
-.ea-book-byline {
+.ea-laptop-lid-byline {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  font-size: 2.8cqh;
+  align-items: center;
+  gap: 1.6cqh;
+  font-size: 2.6cqh;
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
 }
 
-/* The cover's pastel illustration fills the board behind the title and byline */
-.ea-book-art {
+.ea-laptop-lid-dot {
+  width: 2.2cqh;
+  height: 2.2cqh;
+  border-radius: 50%;
+  background: var(--color-ea-accent);
+}
+
+.ea-laptop-screen {
+  padding: 2.6cqh 2.6cqh 3.2cqh;
+  background: #171412;
+  transform: rotateX(180deg);
+}
+
+.ea-laptop-display {
+  position: relative;
+  display: block;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 0.6cqh;
+  background: #0f0d0c;
+}
+
+.ea-laptop-shot {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
+  object-fit: cover;
+  object-position: top;
 }
 
-.ea-book-title,
-.ea-book-byline {
-  position: relative;
+.ea-laptop-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 85% 110%, rgb(255 72 41 / 0.5), transparent 55%),
+    linear-gradient(160deg, #26211e, #171412 60%);
+}
+
+.ea-laptop-browser {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqh;
+  height: 5.4cqh;
+  padding-inline: 1.8cqh;
+  background: rgb(246 244 240 / 0.06);
+}
+
+.ea-laptop-browser > span:not(.ea-laptop-url) {
+  width: 1.3cqh;
+  height: 1.3cqh;
+  border-radius: 50%;
+  background: rgb(246 244 240 / 0.28);
+}
+
+.ea-laptop-url {
+  margin-left: 1.4cqh;
+  color: rgb(246 244 240 / 0.55);
+  font-family: var(--font-ea-mono);
+  font-size: 2.2cqh;
+  white-space: nowrap;
+}
+
+.ea-laptop-placeholder-title {
+  margin: auto 7% 15%;
+  color: var(--color-ea-page);
+  font-size: 6.4cqh;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.ea-laptop-chips {
+  position: absolute;
+  inset: auto 4% 4%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8cqh;
+}
+
+.ea-laptop-chip {
+  padding: 0.5cqh 1.3cqh;
+  border: 1px solid rgb(246 244 240 / 0.3);
+  border-radius: 999px;
+  background: rgb(23 20 18 / 0.72);
+  color: var(--color-ea-page);
+  font-family: var(--font-ea-mono);
+  font-size: 2.1cqh;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 @keyframes ea-breathe {
@@ -3211,8 +3118,8 @@ const Elias = ({
   name = { first: '', last: '' },
   intro = { roles: [], headline: [], description: '' },
   portrait,
-  books = [],
-  bookCard = { href: '#', open: 'Open', close: 'Close and show the next book', folio: '1' },
+  projects = [],
+  projectCard = { href: '#projects', open: 'Open', close: 'Close and show the next project' },
   letter,
   socialLinks = [],
   motion,
@@ -3228,8 +3135,8 @@ const Elias = ({
     NAME: name,
     INTRO: intro,
     IMAGES: { portrait },
-    BOOKS: books,
-    BOOK_CARD: bookCard,
+    PROJECTS: projects,
+    PROJECT_CARD: projectCard,
     LETTER: letter ?? EMPTY_LETTER,
     SOCIAL_LINKS: socialLinks,
     MOTION: {
