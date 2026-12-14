@@ -1,7 +1,7 @@
 # Muhammad Hashir — Portfolio · Project Blueprint
 
 > Single source of truth for this project. Keep THIS file in Project knowledge so every chat can reference it.
-> Last updated: 2026-12-15 (v3 — FULL REDESIGN on the "Elias" editorial template; liquid-glass v2 is SUPERSEDED)
+> Last updated: 2026-12-15 night (v3 — FULL REDESIGN on the "Elias" editorial template; liquid-glass v2 is SUPERSEDED)
 
 ---
 
@@ -9,7 +9,7 @@
 - **Owner:** Muhammad Hashir — Cloud Native Full-Stack Developer, Karachi, Pakistan
 - **Goal:** Premium portfolio that looks like a real developer + UI/UX designer built it. Fully mobile responsive.
 - **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS v4 + `motion` (motion/react, the new name of Framer Motion) + Lenis + lucide-react
-- **Current phase:** REDESIGN (v3) — Hero + architecture locked; waiting on assets/text from Hashir.
+- **Current phase:** REDESIGN (v3) — all 5 build phases done on branch `redesign-v3` (not pushed/merged yet); visual review + assets/text from Hashir pending.
 - **Voice rule:** Represent Hashir as an INDIVIDUAL everywhere. First person ("I build…"). No "team" / "we" framing.
 
 ## 2. Links / Contact (from CV)
@@ -89,7 +89,7 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 ## 6. Section rules
 - The template covers ONLY the Hero. All other sections must be designed in the same v3 design language.
 - Skills = badges/chips only, NEVER progress bars
-- Services section is KEPT
+- Services section is KEPT — 4 services (carried from v2): Full-Stack Web Development · Cloud & DevOps Deployment · Software QA & Testing · AI Integration & Automation
 
 ## 7. Content — Projects
 - **Lux Resin — E-Commerce Catalogue Platform** *(featured)* — Next.js 14, TypeScript, Tailwind, PostgreSQL, Prisma, Next-Auth, Docker, AWS EC2, NGINX, GitHub Actions. Live: lux-resin-impression.vercel.app *(under development)*. Category: Web / Cloud.
@@ -108,6 +108,8 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - Govt Degree College, SRE Majeed — Pre-Engineering, Grade A (2020-2022)
 
 **Certifications:** Cloud Computing (NED UET — PITP) · Web Development (Saylani — SMIT) · Office Automation (Aptech) — displayed on the separate `/certificates` page
+- `/certificates` currently shows 3 PDFs (Bank Alfalah internship, Code Alpha internship, NED cloud cert). Saylani + Aptech PDFs are MISSING from `public/certificates/`.
+- Resume lives at `public/resume.pdf` (not in `public/certificates/`).
 
 ## 9. Content — Skills (grouped)
 - **Frontend:** React, Next.js, TypeScript, HTML5, CSS3, JavaScript, Tailwind CSS, Bootstrap, Responsive Design
@@ -122,11 +124,16 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 ## 10. Pending from Hashir
 - [ ] Cut-out portrait photo (≈1072×1336, waist crop; a normal photo is fine, background can be removed)
 - [ ] Project screenshots, 16:10 (e.g. 1440×900), one per carousel project + final project list
-- [ ] Hero text: 3 roles, 3-line headline, 1–2 line description, 4 personal commit messages
+- [ ] Hero text: 3-line headline + 1–2 line description → `src/content/hero.ts` (placeholders now; roles placeholder = Full-Stack / Cloud / DevOps)
+- [ ] 4 personal commit messages → `commitLog` in `src/content/hero.ts`
+- [ ] Screenshot file names: `public/projects/lux-resin.webp`, `nit-mmf.webp`, `eventbridge-ai.webp`, `vehicle-classification.webp` (appear automatically once added)
+- [ ] Saylani + Aptech certificate PDFs
+- [ ] Create `.env.local` (RESEND key) on this laptop and test the contact form once
 
 ## 11. Carried over from v2 (still valid)
 - Contact form backend: Next.js API route + Resend (key in `.env.local` + Vercel env vars)
-- Certificate PDFs + resume PDF in `public/certificates/`
+- Certificate PDFs in `public/certificates/`; resume at `public/resume.pdf`
+- `/api/contact` now reads the Resend key per request (build no longer fails without `.env.local`)
 - Code style: no code comments; `<a href="...">` opening tag always written in full
 - Multi-machine workflow (office + home laptops) synced via GitHub
 - Future phase (optional): Firebase integration + admin panel
@@ -145,10 +152,11 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] 2026-12-15: Architecture locked: single page + /certificates, static data, Vercel, nav About·Skills | HASHIR | Projects·Services + CONTACT, status "Open to work", LinkedIn + GitHub only
 - [x] 2026-12-15: Repo cloned on current laptop, branch `redesign-v3` created, `npm install` + `motion` installed, v2 runs locally
 - [x] 2026-12-15: `CLAUDE.md` + `docs/` added for Claude Code
-- [x] 2026-12-15: Elias template added to `src/components/ui/elias-author-hero.tsx` and rendered on the home page; v2 navbar removed from the layout
-- [x] 2026-12-15: Phase 1: Inter 900 / Figtree / IBM Plex Mono loaded, global `ea` tokens in `globals.css`, "Open to work" status note, MUHAMMAD / HASHIR name sizing
-- [x] 2026-12-15: Phase 2: book carousel replaced by the 3D laptop project carousel (auto-cycle, cursor tilt, lid peek, click to open, Escape to close)
-- [x] 2026-12-15: Phase 3: letter replaced by the personal commit-log pipeline (typed commit → SHIP IT → build/test/deploy → LIVE)
-- [x] 2026-12-15: Phase 4: content files in `src/content`, sections About · Skills (chips) · Projects (filters) · Services · CV · Contact (Resend form) · footer, and the `/certificates` page
-- [x] 2026-12-15: Phase 5 QA: tsc, lint (0 errors) and build pass; 0 console errors on `/` and `/certificates` (normal and reduced motion); 375/768/1024/1440 checked; keyboard focus checked; scroll locked under the splash; contact route no longer crashes the build without `RESEND_API_KEY`
-- [ ] NEXT: Hashir provides portrait, project screenshots (`public/projects/<slug>.webp`), hero text and commit messages → final template comment cleanup → review → merge to `main` → deploy
+- [x] 70eef9e — Elias template on home page (`src/components/ui/elias-author-hero.tsx`), v2 Navbar removed from layout
+- [x] 5028f5b — Phase 1: fonts via next/font, ea tokens in globals.css, "Open to work" status, MUHAMMAD/HASHIR sizing
+- [x] 9f902d7 — Phase 2: 3D laptop project carousel replaces books
+- [x] 51b24a1 — Phase 3: commit log (SHIP IT → Build/Test/Deploy → LIVE) replaces letter
+- [x] af4f2d0 — Phase 4: `src/content/*` files, About / Skills (chips) / Projects (filters) / Services / CV / Contact (Resend) / footer, `/certificates` page
+- [x] ad15991 — Phase 5: QA (tsc, lint, build pass; 0 console errors; hydration, Lenis-during-splash and Resend build-crash bugs fixed)
+- [ ] NEXT: push branch; Hashir's visual review (screenshots); check name balance (HASHIR currently renders larger than MUHAMMAD because lines are width-matched)
+- [ ] Later: remove unused v2 files (src/components/About, Contact, Experience, Hero, Marquee, Navbar, Projects, Reveal, SectionGlow, Services, Skills; public SVGs; framer-motion package) after approval; final template-comment cleanup; merge to main; deploy
