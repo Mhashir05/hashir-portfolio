@@ -752,11 +752,9 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
 
       {/* Centred in the whole screen, not under the label row, so the name sits at the true middle */}
       <div className='pointer-events-none absolute inset-0 flex items-center justify-center'>
-        {/* The view box hugs the letters (S top to O bottom) with equal margins above and below */}
-        <svg viewBox='0 23 1000 414' className='ea-splash-name font-ea-display font-black'>
+        <svg viewBox='0 23 1000 314' className='ea-splash-name font-ea-display font-black'>
           <defs>
             <clipPath id={wipeId}>
-              {/* The pen: a wipe that crosses the name left to right, leaving the outlines behind it */}
               <m.rect
                 x={0}
                 y={0}
@@ -769,10 +767,9 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
               />
             </clipPath>
             <clipPath id={clipId}>
-              {/* The light: it slides in from the left, widening until it has flooded every letter */}
               <m.circle
                 cx={0}
-                cy={230}
+                cy={180}
                 r={FLOOD.fromRadius}
                 initial={{ x: -260, scale: 1 }}
                 animate={tracing ? { x: 500, scale: FLOOD.toRadius / FLOOD.fromRadius } : undefined}
@@ -781,21 +778,20 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
             </clipPath>
           </defs>
 
-          {/* Outlines come from the letters' silhouettes, so overlapping shapes inside a letter never show */}
           <g clipPath={`url(#${wipeId})`} filter='url(#ea-ink-outline)' textAnchor='middle'>
-            <text x={500} y={255} fontSize={300} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+            <text x={500} y={131} fontSize={130} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
               {NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={424} fontSize={196} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+            <text x={500} y={324} fontSize={228} letterSpacing='0.02em' fill='var(--color-ea-page)'>
               {NAME.last.toUpperCase()}
             </text>
           </g>
 
           <g clipPath={`url(#${clipId})`} textAnchor='middle'>
-            <text x={500} y={255} fontSize={300} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+            <text x={500} y={131} fontSize={130} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
               {NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={424} fontSize={196} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+            <text x={500} y={324} fontSize={228} letterSpacing='0.02em' fill='var(--color-ea-page)'>
               {NAME.last.toUpperCase()}
             </text>
           </g>
@@ -878,10 +874,14 @@ const HeroNavbar = () => {
         >
           <span aria-hidden className='ea-nav-status-dot' />
           {NAV_STATUS.label}
-          <span aria-hidden className='text-ea-accent'>
-            ·
-          </span>
-          <span className='text-ea-ink'>{NAV_STATUS.detail}</span>
+          {NAV_STATUS.detail && (
+            <>
+              <span aria-hidden className='text-ea-accent'>
+                ·
+              </span>
+              <span className='text-ea-ink'>{NAV_STATUS.detail}</span>
+            </>
+          )}
         </m.p>
 
         <ul className='ea-nav-left'>
@@ -1820,63 +1820,7 @@ const HeroSection = () => {
 // Fills its container even inside a centring flex/grid host (the hero is a size container, so it has no intrinsic width)
 const FILL = { width: '100%' } as const
 
-const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the component */
-[data-slot='elias'],
-.ea-hero {
-  --color-ea-page: #f6f4f0;
-  --color-ea-accent: #ff4829;
-  --color-ea-ink: #171412;
-  --color-ea-muted: #77716e;
-  --color-ea-paper: #efe9df;
-
-  --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
-  --font-ea-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
-}
-
-/* The utilities the block's @theme generated (bg-ea-page, text-ea-ink, font-ea-display, ...), defined here because the host's Tailwind does not know these tokens */
-@layer utilities {
-  .bg-ea-page {
-    background-color: var(--color-ea-page);
-  }
-  .bg-ea-ink {
-    background-color: var(--color-ea-ink);
-  }
-  .bg-ea-accent {
-    background-color: var(--color-ea-accent);
-  }
-  .text-ea-page {
-    color: var(--color-ea-page);
-  }
-  .text-ea-page\\/70 {
-    color: color-mix(in oklab, var(--color-ea-page) 70%, transparent);
-  }
-  .text-ea-ink {
-    color: var(--color-ea-ink);
-  }
-  .text-ea-accent {
-    color: var(--color-ea-accent);
-  }
-  .text-ea-muted {
-    color: var(--color-ea-muted);
-  }
-  .border-ea-accent {
-    border-color: var(--color-ea-accent);
-  }
-  .ring-ea-page {
-    --tw-ring-color: var(--color-ea-page);
-  }
-  .font-ea-display {
-    font-family: var(--font-ea-display);
-  }
-  .font-ea-sans {
-    font-family: var(--font-ea-sans);
-  }
-  .font-ea-mono {
-    font-family: var(--font-ea-mono);
-  }
-}
-
+const BLOCK_CSS = `
 /**
  * The navbar and the composition share one centred container with a 16, 24 then 40px gutter; the hero is the
  * size container they measure it from. On the wide composition the container fills the screen's width up to
@@ -2298,20 +2242,15 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   clip-path: inset(var(--ea-mask-top) -0.25em var(--ea-mask-bottom) -0.25em);
 }
 
-/**
- * Inter's capitals start 0.039em inside their box and MONROE's box ends 0.05em past its last stroke (its
- * trailing letter-spacing included), so the margins put the ink itself on the container edges
- */
-
 .ea-name-first {
-  font-size: 27.4cqw;
+  font-size: 11.88cqw;
   margin-left: -0.039em;
 }
 
 .ea-name-last {
   align-self: flex-end;
-  font-size: 22.3cqw;
-  margin-right: -0.05em;
+  font-size: 25.94cqw;
+  margin-right: -0.029em;
 }
 
 /* The paper the portrait stands on, where the composition's desk sits on a wide screen */
@@ -2741,9 +2680,9 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     --ea-portrait-left: max(100cqw - 1070 * var(--ea-u), 221px);
     --ea-top: max(10 * var(--ea-u) + var(--ea-slack) * 0.15, 100cqh - var(--ea-portrait-max) - var(--ea-head));
     --ea-portrait-h: min(100cqh - var(--ea-top) - var(--ea-head), var(--ea-portrait-max));
-    /* The name's two lines: ELIAS's cap top, then MONROE's, then MONROE's baseline */
+    --ea-first-top: calc(var(--ea-top) + 124.6 * var(--ea-u));
     --ea-last-top: calc(var(--ea-top) + 242 * var(--ea-u));
-    --ea-last-base: calc(var(--ea-top) + 406 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-top) + 433 * var(--ea-u));
     position: absolute;
     inset: 0;
     display: block;
@@ -2804,10 +2743,6 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
     line-height: 1;
   }
 
-  /**
-   * Placed by their cap tops (0.136em is the gap Inter leaves above a capital at a line height of 1): ELIAS
-   * 220px tall and 881px wide, MONROE 164px tall and 1008px wide, with the ink on the container edges
-   */
   .ea-name-first,
   .ea-name-last {
     position: absolute;
@@ -2815,17 +2750,17 @@ const BLOCK_CSS = `/* Theme tokens of the block (its @theme), scoped to the comp
   }
 
   .ea-name-first {
-    top: calc(var(--ea-top) - 0.136em);
+    top: calc(var(--ea-first-top) - 0.136em);
     left: -0.039em;
     margin: 0;
-    font-size: calc(302 * var(--ea-u));
+    font-size: calc(131 * var(--ea-u));
   }
 
   .ea-name-last {
     top: calc(var(--ea-last-top) - 0.136em);
-    right: -0.05em;
+    right: -0.029em;
     margin: 0;
-    font-size: calc(225 * var(--ea-u));
+    font-size: calc(262 * var(--ea-u));
   }
 
   .ea-figure::after {

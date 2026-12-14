@@ -1,89 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  /* Base surfaces */
-  --background: #0a0a0f;     
-  --surface: #14141b;        
-  --surface-alt: #191922;     
-
-  /* Text */
-  --text-primary: #f5f5f7;    
-  --text-muted: #9a9aa5;      
-
-  /* Accents */
-  --accent-violet: #7c5cff;   
-  --accent-cyan: #22d3ee;     
-
-  --border-glass: rgba(255, 255, 255, 0.12);
+@theme static {
+  --color-ea-page: #f6f4f0;
+  --color-ea-accent: #ff4829;
+  --color-ea-ink: #171412;
+  --color-ea-muted: #77716e;
+  --color-ea-paper: #efe9df;
+  --font-ea-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-ea-mono: var(--font-plex-mono), ui-monospace, "Courier New", monospace;
+  --ease-ea: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Tailwind Theme */
-@theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-alt: var(--surface-alt);
-
-  --color-text-primary: var(--text-primary);
-  --color-text-muted: var(--text-muted);
-
-  --color-accent-violet: var(--accent-violet);
-  --color-accent-cyan: var(--accent-cyan);
-
-  --color-border-glass: var(--border-glass);
-
-  /* Fonts */
-  --font-heading: var(--font-space-grotesk);
-  --font-body: var(--font-inter);
-}
-
-/* Base styles  */
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  background: var(--color-ea-page);
+  scroll-padding-top: 96px;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 body {
-  background:
-    radial-gradient(1000px circle at 10% 5%, rgba(124, 92, 255, 0.20), transparent 60%),
-    radial-gradient(1000px circle at 90% 30%, rgba(34, 211, 238, 0.14), transparent 60%),
-    radial-gradient(900px circle at 15% 70%, rgba(124, 92, 255, 0.12), transparent 60%),
-    radial-gradient(950px circle at 85% 95%, rgba(34, 211, 238, 0.12), transparent 60%),
-    var(--background);
-  background-attachment: fixed;
-  color: var(--text-primary);
-  font-family: var(--font-body), system-ui, sans-serif;
+  background: var(--color-ea-page);
+  color: var(--color-ea-ink);
+  font-family: var(--font-ea-sans);
 }
 
-/* Text selection highlight (blueprint) */
 ::selection {
-  background: rgba(124, 92, 255, 0.35);
-}
-@theme inline {
-  --animate-blink: blink 1.8s ease-in-out infinite;
-  --animate-spin-slow: spinslow 18s linear infinite;
-  --animate-floaty: floaty 6s ease-in-out infinite;
-  --animate-pulse-glow: pulseglow 7s ease-in-out infinite;
-  --animate-marquee: marquee 30s linear infinite;
+  background: var(--color-ea-accent);
+  color: var(--color-ea-page);
 }
 
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-@keyframes spinslow {
-  from { transform: rotate(0); }
-  to { transform: rotate(360deg); }
-}
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-16px); }
-}
-@keyframes pulseglow {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.9; }
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+:focus-visible {
+  outline: 2px solid var(--color-ea-accent);
+  outline-offset: 3px;
 }
