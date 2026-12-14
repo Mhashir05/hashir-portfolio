@@ -1,4 +1,22 @@
 import Elias from "@/components/ui/elias-author-hero";
+import About from "@/components/sections/About";
+import Contact from "@/components/sections/Contact";
+import Cv from "@/components/sections/Cv";
+import Footer from "@/components/sections/Footer";
+import { MotionProvider } from "@/components/sections/motion";
+import Projects from "@/components/sections/Projects";
+import Services from "@/components/sections/Services";
+import Skills from "@/components/sections/Skills";
+import {
+  commitLog,
+  intro,
+  navCta,
+  navLinks,
+  navStatus,
+  profile,
+  projectCard,
+  socialLinks,
+} from "@/content/hero";
 import { projects } from "@/content/projects";
 import { withScreenshots } from "@/lib/project-screenshots";
 
@@ -7,45 +25,26 @@ export default function Home() {
 
   return (
     <Elias
-      brand={{ name: "Hashir", href: "#top" }}
-      navLinks={{
-        left: [
-          { label: "About", href: "#about" },
-          { label: "Skills", href: "#skills" },
-        ],
-        right: [
-          { label: "Projects", href: "#projects" },
-          { label: "Services", href: "#services" },
-        ],
-      }}
-      navCta={{ label: "Contact", href: "#contact" }}
-      navStatus={{ label: "Open to work", detail: "" }}
-      name={{ first: "Muhammad", last: "Hashir" }}
-      intro={{
-        roles: ["Role one", "Role two", "Role three"],
-        headline: ["Placeholder headline", "line two goes", "here."],
-        description: "Placeholder description. One or two lines about what I build.",
-      }}
+      brand={{ name: profile.wordmark, href: "#top" }}
+      navLinks={navLinks}
+      navCta={navCta}
+      navStatus={navStatus}
+      name={profile.name}
+      intro={intro}
       projects={projectsWithScreenshots}
-      projectCard={{ href: "#projects", open: "Open", close: "Close and show the next project" }}
-      commitLog={{
-        eyebrow: "Commit log",
-        command: "git commit -m",
-        stamp: "Ship it",
-        steps: ["Build", "Test", "Deploy"],
-        live: "Live",
-        messages: [
-          "Automate everything I do twice",
-          "Learn Kubernetes beyond the tutorials",
-          "Ship one real project every month",
-          "Write code I'm proud to read later",
-        ],
-        counter: "Commit",
-      }}
-      socialLinks={[
-        { label: "LinkedIn", href: "https://www.linkedin.com/in/muhammad-hashir-9b7a162a5" },
-        { label: "GitHub", href: "https://github.com/Mhashir05" },
-      ]}
-    />
+      projectCard={projectCard}
+      commitLog={commitLog}
+      socialLinks={socialLinks}
+    >
+      <MotionProvider>
+        <About />
+        <Skills />
+        <Projects projects={projectsWithScreenshots} />
+        <Services />
+        <Cv />
+        <Contact />
+        <Footer />
+      </MotionProvider>
+    </Elias>
   );
 }

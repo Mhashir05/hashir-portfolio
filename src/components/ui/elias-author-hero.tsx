@@ -14,7 +14,7 @@
  */
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
-import type { PointerEvent as ReactPointerEvent, SVGProps } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from 'lucide-react'
@@ -126,6 +126,7 @@ export interface EliasProps {
   reducedMotion?: boolean
   /** Extra classes for the outer wrapper */
   className?: string
+  children?: ReactNode
 }
 
 /* ----------------------------- Defaults ----------------------------- */
@@ -282,17 +283,25 @@ type InkButtonProps = {
   label: string
   icon?: 'right' | 'up-right'
   href?: string
+  download?: boolean
+  external?: boolean
+  type?: 'button' | 'submit'
   disabled?: boolean
   onClick?: () => void
   className?: string
 }
 
-/**
- * The hero's one button style: an outlined pill with an orange disc. On hover ink floods the pill outward from the
- * disc, the label turns to the page colour, and the arrow leaves its disc as a fresh one slides in.
- */
-const InkButton = ({ label, icon = 'right', href, disabled = false, onClick, className }: InkButtonProps) => {
-  // Vars
+const InkButton = ({
+  label,
+  icon = 'right',
+  href,
+  download = false,
+  external = false,
+  type = 'button',
+  disabled = false,
+  onClick,
+  className
+}: InkButtonProps) => {
   const Arrow = icon === 'up-right' ? ArrowUpRightIcon : ArrowRightIcon
   const classes = cn('ea-cta', icon === 'up-right' && 'ea-cta-diagonal', className)
 
@@ -308,14 +317,20 @@ const InkButton = ({ label, icon = 'right', href, disabled = false, onClick, cla
 
   if (href) {
     return (
-      <a href={href} className={classes}>
+      <a
+        href={href}
+        className={classes}
+        download={download || undefined}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noreferrer' : undefined}
+      >
         {content}
       </a>
     )
   }
 
   return (
-    <button type='button' className={classes} disabled={disabled} onClick={onClick}>
+    <button type={type} className={classes} disabled={disabled} onClick={onClick}>
       {content}
     </button>
   )
@@ -2909,7 +2924,7 @@ const BLOCK_CSS = `
 
 .ea-laptop-lid-title {
   max-width: 80%;
-  font-size: 7.4cqh;
+  font-size: 6.4cqh;
   font-weight: 900;
   line-height: 0.92;
   letter-spacing: -0.02em;
@@ -2994,7 +3009,7 @@ const BLOCK_CSS = `
 .ea-laptop-placeholder-title {
   margin: auto 7% 15%;
   color: var(--color-ea-page);
-  font-size: 6.4cqh;
+  font-size: 5.6cqh;
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -3057,7 +3072,8 @@ const Elias = ({
   motion,
   splash,
   reducedMotion,
-  className
+  className,
+  children
 }: EliasProps) => {
   const value: EliasContextValue = {
     BRAND: brand,
@@ -3090,11 +3106,14 @@ const Elias = ({
         <style>{BLOCK_CSS}</style>
         <main data-slot='elias' className={cn('bg-ea-page', className)} style={FILL}>
           <HeroSection />
+          {children}
         </main>
       </LazyMotion>
     </EliasContext.Provider>
   )
 }
 
-export { Elias }
+const EliasStyles = () => <style>{BLOCK_CSS}</style>
+
+export { Elias, EliasStyles, InkButton }
 export default Elias
