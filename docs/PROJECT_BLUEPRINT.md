@@ -79,7 +79,7 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 | Template element | Hashir's version |
 |---|---|
 | Name: ELIAS (orange, line 1) / MONROE (ink, line 2) | **MUHAMMAD** (orange, line 1) / **HASHIR** (ink, line 2) — exact template layout; only font sizes re-tuned so the longer words fit |
-| Hardcover books carousel (3D, tilts to cursor, cover opens on click, slides to next) | **3D laptop carousel** — same mechanism: lid = cover hinge; hover lifts lid slightly, click opens it fully; screen shows project screenshot + tech stack; next project slides in |
+| Hardcover books carousel (3D, tilts to cursor, cover opens on click, slides to next) | **"Selected work" ink button** in the hero's top-right slot, scrolling to `#projects`. The 3D laptop moved out of the hero into a full-bleed `#projects` showcase right after it (Hashir's decision, 2026-12-16): same mechanism (tilt to cursor, hover lifts the lid, click/tap opens it to the screenshot, Escape closes, auto-cycle) plus filter tabs, prev/next, dots and arrow keys |
 | "Letter to tomorrow" (typewriter → stamp → envelope → wax seal → postmark) | **Personal commit log** — label "Commit log"; personal commits typed as `git commit -m "…"` → **SHIP IT** stamp → pipeline Build ✓ → Test ✓ → Deploy ✓ → **LIVE · <date>** badge → next commit; counter "Commit 01 / 04" |
 | Author cut-out portrait | Hashir's cut-out photo — transparent background, cropped at the waist, portrait ratio ≈ 1072×1336 (to be supplied) |
 
@@ -136,7 +136,7 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - `/api/contact` now reads the Resend key per request (build no longer fails without `.env.local`)
 - Code style: no code comments; `<a href="...">` opening tag always written in full
 - Multi-machine workflow (office + home laptops) synced via GitHub
-- Future phase (optional): Firebase integration + admin panel
+- Future phase (optional): Firebase integration + admin panel — CMS is ON HOLD (2026-12-16)
 
 ## 12. Working across chats (how to)
 - Keep THIS blueprint in **Project knowledge** (claude.ai chats) AND in the repo at `docs/PROJECT_BLUEPRINT.md` (Claude Code). Keep both copies in sync.
@@ -158,6 +158,10 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] 51b24a1 — Phase 3: commit log (SHIP IT → Build/Test/Deploy → LIVE) replaces letter
 - [x] af4f2d0 — Phase 4: `src/content/*` files, About / Skills (chips) / Projects (filters) / Services / CV / Contact (Resend) / footer, `/certificates` page
 - [x] ad15991 — Phase 5: QA (tsc, lint, build pass; 0 console errors; hydration, Lenis-during-splash and Resend build-crash bugs fixed)
-- [ ] NEXT: push branch; Hashir's visual review (screenshots); check name balance (HASHIR currently renders larger than MUHAMMAD because lines are width-matched)
+- [x] 2026-12-16: Branch pushed; Hashir's visual review done; name balance (larger HASHIR) APPROVED; custom cursor dot/spotlight confirmed as intended
 - [x] 2026-12-16: Unused v2 files removed (src/components/About, Contact, Experience, Hero, Marquee, Navbar, Projects, Reveal, SectionGlow, Services, Skills; public SVGs) and framer-motion uninstalled; name balance kept as is until Hashir's visual review
-- [ ] Later: final template-comment cleanup; merge to main; deploy
+- [x] 4ec34e1 — Hero roles stay on one line on desktop; on phones a wrap can never leave a "/" at a line end
+- [x] 08f500e — Laptop moved from the hero to a full-bleed `#projects` showcase right after the hero (Hashir's decision, 2026-12-16): real 3D laptop (lid + screen, keyboard base), ~70vw desktop / full width mobile, filters, prev/next, dots, arrow keys; hero top-right slot is now a "Selected work" button; old projects grid removed
+- [x] 2026-12-16: QA: tsc, lint (0 errors), build pass; 0 console errors on `/` and `/certificates` (normal + reduced motion); 375/768/1024/1440 checked; keyboard order checked
+- [ ] CMS / admin panel: ON HOLD
+- [ ] NEXT: Hashir's assets (portrait, screenshots, hero text, commit messages) → final template-comment cleanup → merge to main → deploy
