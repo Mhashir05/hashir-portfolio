@@ -159,4 +159,5 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] af4f2d0 — Phase 4: `src/content/*` files, About / Skills (chips) / Projects (filters) / Services / CV / Contact (Resend) / footer, `/certificates` page
 - [x] ad15991 — Phase 5: QA (tsc, lint, build pass; 0 console errors; hydration, Lenis-during-splash and Resend build-crash bugs fixed)
 - [ ] NEXT: push branch; Hashir's visual review (screenshots); check name balance (HASHIR currently renders larger than MUHAMMAD because lines are width-matched)
-- [ ] Later: remove unused v2 files (src/components/About, Contact, Experience, Hero, Marquee, Navbar, Projects, Reveal, SectionGlow, Services, Skills; public SVGs; framer-motion package) after approval; final template-comment cleanup; merge to main; deploy
+- [x] 2026-12-16: Unused v2 files removed (src/components/About, Contact, Experience, Hero, Marquee, Navbar, Projects, Reveal, SectionGlow, Services, Skills; public SVGs) and framer-motion uninstalled; name balance kept as is until Hashir's visual review
+- [ ] Later: final template-comment cleanup; merge to main; deploy
