@@ -828,14 +828,14 @@ const AuthorIntro = () => {
         transition={reveal(reduceMotion, start, 0.9)}
       >
         {INTRO.roles.map((role, index) => (
-          <Fragment key={role}>
+          <span key={role} className='ea-intro-role'>
             {index > 0 && (
               <span aria-hidden className='text-ea-accent'>
                 /
               </span>
             )}
             <span>{role}</span>
-          </Fragment>
+          </span>
         ))}
       </m.p>
 
@@ -2162,10 +2162,16 @@ const BLOCK_CSS = `
 .ea-intro-roles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75em;
+  gap: 0.4em 0.75em;
   font-size: 11px;
   letter-spacing: 0.2em;
   margin-bottom: 14px;
+}
+
+.ea-intro-role {
+  display: inline-flex;
+  gap: 0.75em;
+  white-space: nowrap;
 }
 
 .ea-intro-headline {
@@ -2650,10 +2656,24 @@ const BLOCK_CSS = `
 
   /* Spacing grows down the stack: label to heading, then heading to rule and rule to description */
   .ea-intro-roles {
-    gap: 0.4em 0.55em;
+    flex-wrap: nowrap;
+    gap: 0.5em;
+    width: max-content;
     font-size: max(10px, 11 * var(--ea-u));
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     margin-bottom: calc(18 * var(--ea-u));
+  }
+
+  .ea-intro-role {
+    gap: 0.5em;
+  }
+
+  @media (max-width: 1199px) {
+    .ea-intro-roles,
+    .ea-intro-role {
+      gap: 0.4em;
+      letter-spacing: 0.06em;
+    }
   }
 
   .ea-intro-headline {
