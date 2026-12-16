@@ -1,14 +1,21 @@
-import type { EliasProject } from "@/components/ui/elias-author-hero";
-
 export type ProjectCategory = "Web" | "Cloud/DevOps" | "AI";
 
-export interface Project extends EliasProject {
+export type ProjectFilter = "All" | ProjectCategory;
+
+export interface Project {
+  slug: string;
+  label: string;
+  title: string;
+  summary: string;
+  stack: string[];
   categories: ProjectCategory[];
-  featured?: boolean;
+  screenshot?: string;
+  liveUrl?: string;
+  githubUrl?: string;
   status?: string;
 }
 
-export const projectCategories: Array<"All" | ProjectCategory> = ["All", "Web", "Cloud/DevOps", "AI"];
+export const projectFilters: ProjectFilter[] = ["All", "Web", "Cloud/DevOps", "AI"];
 
 export const projects: Project[] = [
   {
@@ -20,7 +27,6 @@ export const projects: Project[] = [
     stack: ["Next.js 14", "TypeScript", "Tailwind", "PostgreSQL", "Prisma", "Next-Auth", "Docker", "AWS EC2", "NGINX", "GitHub Actions"],
     liveUrl: "https://lux-resin-impression.vercel.app",
     categories: ["Web", "Cloud/DevOps"],
-    featured: true,
     status: "In development",
   },
   {

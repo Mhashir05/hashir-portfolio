@@ -1,7 +1,7 @@
 "use client";
 
 import { domAnimation, LazyMotion, m, useInView, useReducedMotion } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, useSyncExternalStore, type ReactNode } from "react";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -13,6 +13,20 @@ const WRITTEN = {
   hidden: { opacity: 0, transform: "translateY(0.45em)", clipPath: "inset(0% 0% 99% 0%)" },
   shown: { opacity: 1, transform: "translateY(0em)", clipPath: "inset(-20% -5% -35% -5%)" },
 };
+
+export function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query);
+
+      list.addEventListener("change", onChange);
+
+      return () => list.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   return <LazyMotion features={domAnimation}>{children}</LazyMotion>;

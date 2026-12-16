@@ -6,7 +6,7 @@ export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="ea-section">
       <div className="ea-section-wrap">
-        <SectionHeading id="about-title" index="01" label="About" title={aboutTitle} />
+        <SectionHeading id="about-title" index="02" label="About" title={aboutTitle} />
 
         <div className="ea-split">
           <div className="ea-prose">

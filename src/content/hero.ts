@@ -51,7 +51,7 @@ export const commitLog: EliasCommitLog = {
   ],
 };
 
-export const projectCard = { href: "#projects", open: "Open", close: "Close and show the next project" };
+export const selectedWork = { label: "Selected work", href: "#projects" };
 
 export const socialLinks: EliasSocialLink[] = [
   { label: "LinkedIn", href: profile.linkedin },

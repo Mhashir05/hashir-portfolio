@@ -14,7 +14,7 @@ import {
   navLinks,
   navStatus,
   profile,
-  projectCard,
+  selectedWork,
   socialLinks,
 } from "@/content/hero";
 import { projects } from "@/content/projects";
@@ -31,15 +31,14 @@ export default function Home() {
       navStatus={navStatus}
       name={profile.name}
       intro={intro}
-      projects={projectsWithScreenshots}
-      projectCard={projectCard}
+      work={selectedWork}
       commitLog={commitLog}
       socialLinks={socialLinks}
     >
       <MotionProvider>
+        <Projects projects={projectsWithScreenshots} />
         <About />
         <Skills />
-        <Projects projects={projectsWithScreenshots} />
         <Services />
         <Cv />
         <Contact />

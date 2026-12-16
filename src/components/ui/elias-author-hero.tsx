@@ -5,8 +5,7 @@ import { createContext, Fragment, useCallback, useContext, useEffect, useId, use
 import type { PointerEvent as ReactPointerEvent, ReactNode, SVGProps } from 'react'
 import { animate, AnimatePresence, domAnimation, LazyMotion, m, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import type { MotionStyle, Transition } from 'motion/react'
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from 'lucide-react'
-import Image from 'next/image'
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpRightIcon, CheckIcon } from 'lucide-react'
 
 // Joins the truthy class names; the block's classes are passed through untouched
 const cn = (...classes: Array< string | false | null | undefined >) => classes.filter(Boolean).join(' ')
@@ -20,17 +19,6 @@ export interface EliasNavItem {
   href: string
   /** Marks the current page (renders aria-current="page" and the accent colour) */
   active?: boolean
-}
-
-export interface EliasProject {
-  slug: string
-  label: string
-  title: string
-  summary: string
-  stack: string[]
-  screenshot?: string
-  liveUrl?: string
-  githubUrl?: string
 }
 
 export interface EliasCommitLog {
@@ -52,18 +40,15 @@ export interface EliasSocialLink {
 
 export interface EliasMotion {
   /** When each part starts revealing, in seconds after the splash opens */
-  delays: { nav: number; first: number; last: number; portrait: number; laptop: number; pad: number; intro: number; socials: number }
+  delays: { nav: number; first: number; last: number; portrait: number; work: number; pad: number; intro: number; socials: number }
   /** Gap between one letter of the name rising and the next, in seconds */
   letterStagger: number
   /** How far each layer drifts as the cursor crosses the hero, in px */
   depth: { portrait: number; first: number; last: number }
   commit: { perCharacter: number; pauseAfterPunctuation: number; beforeShip: number; press: number; deployHold: number }
-  laptopTilt: number
-  lidPeek: number
-  projectCycle: number
   /** The ink spotlight: radius in px and the delay before it opens, in seconds */
   spotlight: { radius: number; readyAfter: number }
-  cursor: { dot: number; ring: number; disc: number; readLabel: string }
+  cursor: { dot: number; ring: number }
 }
 
 export interface EliasSplash {
@@ -100,8 +85,7 @@ export interface EliasProps {
   intro?: { roles: string[]; headline: string[]; description: string }
   /** The cut-out portrait (transparent, cropped at the waist); omit to render without one */
   portrait?: { src: string; alt: string; width: number; height: number }
-  projects?: EliasProject[]
-  projectCard?: { href: string; open: string; close: string }
+  work?: { label: string; href: string }
   commitLog?: EliasCommitLog
   /** Social links at the bottom. Default: none */
   socialLinks?: EliasSocialLink[]
@@ -122,15 +106,12 @@ export interface EliasProps {
 const EASE = [0.16, 1, 0.3, 1] as const
 
 const DEFAULT_MOTION: EliasMotion = {
-  delays: { nav: 0, first: 0.1, last: 0.25, portrait: 0.4, laptop: 0.6, pad: 0.7, intro: 0.8, socials: 1.15 },
+  delays: { nav: 0, first: 0.1, last: 0.25, portrait: 0.4, work: 0.6, pad: 0.7, intro: 0.8, socials: 1.15 },
   letterStagger: 0.055,
   depth: { portrait: 14, first: 6, last: 9 },
   commit: { perCharacter: 0.055, pauseAfterPunctuation: 0.36, beforeShip: 1.2, press: 0.8, deployHold: 4.6 },
-  laptopTilt: 14,
-  lidPeek: 16,
-  projectCycle: 3,
   spotlight: { radius: 145, readyAfter: 2.1 },
-  cursor: { dot: 10, ring: 44, disc: 72, readLabel: 'Open' }
+  cursor: { dot: 10, ring: 44 }
 }
 
 const DEFAULT_SPLASH: EliasSplash = {
@@ -158,8 +139,7 @@ interface EliasContextValue {
   NAME: { first: string; last: string }
   INTRO: { roles: string[]; headline: string[]; description: string }
   IMAGES: { portrait: { src: string; alt: string; width: number; height: number } | undefined }
-  PROJECTS: EliasProject[]
-  PROJECT_CARD: { href: string; open: string; close: string }
+  WORK: { label: string; href: string } | undefined
   COMMIT_LOG: EliasCommitLog
   SOCIAL_LINKS: EliasSocialLink[]
   MOTION: EliasMotion
@@ -268,7 +248,7 @@ const AuthorInkFilters = (props: SVGProps< SVGSVGElement >) => {
 
 type InkButtonProps = {
   label: string
-  icon?: 'right' | 'up-right'
+  icon?: 'right' | 'up-right' | 'down'
   href?: string
   download?: boolean
   external?: boolean
@@ -289,8 +269,8 @@ const InkButton = ({
   onClick,
   className
 }: InkButtonProps) => {
-  const Arrow = icon === 'up-right' ? ArrowUpRightIcon : ArrowRightIcon
-  const classes = cn('ea-cta', icon === 'up-right' && 'ea-cta-diagonal', className)
+  const Arrow = icon === 'up-right' ? ArrowUpRightIcon : icon === 'down' ? ArrowDownIcon : ArrowRightIcon
+  const classes = cn('ea-cta', icon === 'up-right' && 'ea-cta-diagonal', icon === 'down' && 'ea-cta-down', className)
 
   const content = (
     <>
@@ -427,14 +407,13 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
 
 
 
-type CursorMode = 'dot' | 'link' | 'read'
+type CursorMode = 'dot' | 'link'
 
 // The ring trails the dot a little, so the pair reads as ink and the light it throws
 const TRAIL_SPRING = { stiffness: 420, damping: 34, mass: 0.5 }
 
 const modeFor = (target: EventTarget | null): CursorMode => {
   if (!(target instanceof Element)) return 'dot'
-  if (target.closest('.ea-laptop-frame')) return 'read'
   if (target.closest('a, button')) return 'link'
 
   return 'dot'
@@ -457,7 +436,7 @@ const InkCursor = () => {
 
   // Vars
   const { MOTION } = useElias()
-  const { dot, ring, disc, readLabel } = MOTION.cursor
+  const { dot, ring } = MOTION.cursor
 
   useEffect(() => {
     const hero = rootRef.current?.parentElement
@@ -492,7 +471,6 @@ const InkCursor = () => {
 
   return (
     <div ref={rootRef} aria-hidden className='pointer-events-none absolute inset-0 z-[60] overflow-hidden'>
-      {/* The ring and the disc share the trailing position; only one is ever open */}
       <m.div className='absolute top-0 left-0' style={{ x: trailX, y: trailY, opacity: visible }}>
         <m.div
           className='border-ea-accent absolute rounded-full border-[1.5px]'
@@ -501,22 +479,13 @@ const InkCursor = () => {
           animate={mode === 'link' ? { transform: 'scale(1)', opacity: 1 } : { transform: 'scale(0.2)', opacity: 0 }}
           transition={{ duration: 0.35, ease: EASE }}
         />
-        <m.div
-          className='bg-ea-accent text-ea-page absolute grid place-items-center rounded-full text-[11px] font-medium tracking-[0.18em] uppercase'
-          style={{ width: disc, height: disc, left: -disc / 2, top: -disc / 2 }}
-          initial={{ transform: 'scale(0)', opacity: 0 }}
-          animate={mode === 'read' ? { transform: 'scale(1)', opacity: 1 } : { transform: 'scale(0)', opacity: 0 }}
-          transition={{ duration: 0.4, ease: EASE }}
-        >
-          {readLabel}
-        </m.div>
       </m.div>
 
       <m.div className='absolute top-0 left-0' style={{ x, y, opacity: visible }}>
         <m.div
           className='bg-ea-accent ring-ea-page absolute rounded-full ring-2'
           style={{ width: dot, height: dot, left: -dot / 2, top: -dot / 2 }}
-          animate={{ transform: mode === 'dot' ? 'scale(1)' : mode === 'link' ? 'scale(0.5)' : 'scale(0)' }}
+          animate={{ transform: mode === 'dot' ? 'scale(1)' : 'scale(0.5)' }}
           transition={{ duration: 0.3, ease: EASE }}
         />
       </m.div>
@@ -1143,349 +1112,34 @@ const CommitLog = () => {
   )
 }
 
-const TURN_SPRING = { stiffness: 160, damping: 20, mass: 0.7 }
-
-const OPEN_SPRING = { stiffness: 90, damping: 17, mass: 0.9 }
-
-const REST = { tilt: 52, spin: 16, lift: 3 }
-
-const OPEN_POSE = { tilt: 74, lid: 104, lift: 25, scale: 0.94 }
-
-const LID_TONES = [
-  { lid: '#f8dccb', type: '#171412' },
-  { lid: '#d3e3d2', type: '#171412' },
-  { lid: '#e2daf0', type: '#171412' },
-  { lid: '#d3e6f1', type: '#171412' }
-]
-
-const SCREEN_CHIPS = 4
-
-type LaptopScreenProps = { project: EliasProject }
-
-const LaptopScreen = ({ project }: LaptopScreenProps) => {
-  const chips = project.stack.slice(0, SCREEN_CHIPS)
-  const more = project.stack.length - chips.length
-
-  return (
-    <span className='ea-laptop-display'>
-      {project.screenshot ? (
-        <Image src={project.screenshot} alt='' fill sizes='(min-width: 1024px) 360px, 90vw' className='ea-laptop-shot' />
-      ) : (
-        <span className='ea-laptop-placeholder'>
-          <span className='ea-laptop-browser'>
-            <span />
-            <span />
-            <span />
-            <span className='ea-laptop-url'>{`${project.slug}.app`}</span>
-          </span>
-          <span className='ea-laptop-placeholder-title font-ea-display'>{project.title}</span>
-        </span>
-      )}
-      <span className='ea-laptop-chips'>
-        {chips.map(item => (
-          <span key={item} className='ea-laptop-chip'>
-            {item}
-          </span>
-        ))}
-        {more > 0 && <span className='ea-laptop-chip'>{`+${more}`}</span>}
-      </span>
-    </span>
-  )
-}
-
-const FeaturedLaptop = () => {
-  const { MOTION, NAME, PROJECT_CARD, PROJECTS } = useElias()
-
-  const [index, setIndex] = useState(0)
-  const [open, setOpen] = useState(false)
-  const [cycled, setCycled] = useState(false)
-  const [hovered, setHovered] = useState(false)
-
-  const swapRef = useRef< number | null >(null)
-  const shownRef = useRef< { index: number; ms: number } | null >(null)
-
-  const reduceMotion = useReduce()
-  const started = useIntroStarted()
-  const onScreen = useHeroOnScreen()
-  const finePointer = useMediaQuery(MEDIA.finePointer)
-  const pointerX = useMotionValue(0)
-  const pointerY = useMotionValue(0)
-  const peek = useMotionValue(0)
-  const openness = useMotionValue(0)
-  const springX = useSpring(pointerX, TURN_SPRING)
-  const springY = useSpring(pointerY, TURN_SPRING)
-  const springPeek = useSpring(peek, TURN_SPRING)
-  const springOpen = useSpring(openness, OPEN_SPRING)
-
-  const rotateX = useTransform(
-    [springY, springOpen],
-    ([y, o]: number[]) => (REST.tilt - y * MOTION.laptopTilt * 0.6) * (1 - o) + (OPEN_POSE.tilt - y * 2) * o
-  )
-
-  const rotateZ = useTransform(
-    [springX, springOpen],
-    ([x, o]: number[]) => (REST.spin - x * MOTION.laptopTilt) * (1 - o) - x * 3 * o
-  )
-
-  const shiftY = useTransform(springOpen, value => `${REST.lift + value * (OPEN_POSE.lift - REST.lift)}cqh`)
-  const scale = useTransform(springOpen, value => 1 + value * (OPEN_POSE.scale - 1))
-  const shadowScale = useTransform(springOpen, value => 1 + value * 0.35)
-
-  const lidRotate = useTransform(
-    [springPeek, springOpen],
-    ([p, o]: number[]) => Math.max(p * MOTION.lidPeek, o * OPEN_POSE.lid)
-  )
-
-  const turnActive = finePointer && !reduceMotion
-  const { delays } = MOTION
-  const project = PROJECTS[index]
-  const tone = LID_TONES[index % LID_TONES.length]
-  const external = Boolean(project.liveUrl)
-
-  const laptopStyle = {
-    rotateX,
-    rotateZ,
-    y: shiftY,
-    scale,
-    '--ea-lid': tone.lid,
-    '--ea-lid-type': tone.type
-  } as MotionStyle
-
-  const closeLaptop = () => {
-    setOpen(false)
-    openness.set(0)
-  }
-
-  useEffect(() => {
-    if (!open) return
-
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeLaptop()
-    }
-
-    window.addEventListener('keydown', handleKey)
-
-    return () => window.removeEventListener('keydown', handleKey)
-  })
-
-  useEffect(() => {
-    return () => {
-      if (swapRef.current) window.clearTimeout(swapRef.current)
-    }
-  }, [])
-
-  const handleClick = () => {
-    peek.set(0)
-
-    if (!open) {
-      setOpen(true)
-
-      if (reduceMotion) springOpen.jump(1)
-
-      openness.set(1)
-
-      return
-    }
-
-    closeLaptop()
-
-    if (reduceMotion) springOpen.jump(0)
-
-    swapRef.current = window.setTimeout(
-      () => {
-        setCycled(true)
-        setIndex(current => (current + 1) % PROJECTS.length)
-      },
-      reduceMotion ? 0 : 650
-    )
-  }
-
-  useEffect(() => {
-    if (!started || hovered || open || reduceMotion || !onScreen) return
-
-    const shown = shownRef.current?.index === index ? shownRef.current.ms : 0
-    const begun = performance.now() - shown
-
-    const timer = window.setTimeout(
-      () => {
-        setCycled(true)
-        setIndex(current => (current + 1) % PROJECTS.length)
-      },
-      Math.max(0, MOTION.projectCycle * 1000 - shown)
-    )
-
-    return () => {
-      shownRef.current = { index, ms: performance.now() - begun }
-      window.clearTimeout(timer)
-    }
-  }, [started, hovered, open, reduceMotion, onScreen, index, PROJECTS.length, MOTION.projectCycle])
-
-  useEffect(() => {
-    shownRef.current = null
-  }, [hovered, open])
-
-  const handlePointerEnter = () => {
-    setHovered(true)
-
-    if (turnActive && !open) peek.set(1)
-  }
-
-  const handlePointerMove = (event: ReactPointerEvent< HTMLButtonElement >) => {
-    if (!turnActive) return
-
-    const rect = event.currentTarget.getBoundingClientRect()
-
-    pointerX.set(((event.clientX - rect.left) / rect.width) * 2 - 1)
-    pointerY.set(((event.clientY - rect.top) / rect.height) * 2 - 1)
-  }
-
-  const handlePointerLeave = () => {
-    setHovered(false)
-    pointerX.set(0)
-    pointerY.set(0)
-    peek.set(0)
-  }
-
-  return (
-    <figure className='ea-laptop'>
-      <m.button
-        type='button'
-        aria-expanded={open}
-        aria-label={`${open ? PROJECT_CARD.close : PROJECT_CARD.open} ${project.title}`}
-        className='ea-laptop-frame block w-full overflow-hidden'
-        initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
-        animate={started ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined}
-        transition={reveal(reduceMotion, delays.laptop, 1.05)}
-        onPointerEnter={handlePointerEnter}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        onClick={handleClick}
-      >
-        <span aria-hidden className='ea-laptop-stage'>
-          <m.span className='ea-laptop-shadow' style={{ scaleX: shadowScale }} />
-
-          <AnimatePresence initial={false}>
-            <m.span
-              key={index}
-              className='ea-laptop-slot'
-              initial={{ transform: 'translateX(100%)' }}
-              animate={{ transform: 'translateX(0%)' }}
-              exit={{ transform: 'translateX(-100%)' }}
-              transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
-            >
-              <m.span
-                className='ea-laptop-rise'
-                initial={cycled ? false : { transform: 'translateY(40%)' }}
-                animate={started ? { transform: 'translateY(0%)' } : undefined}
-                transition={reveal(reduceMotion, delays.laptop + 0.35, 1.1)}
-              >
-                <m.span className='ea-laptop-3d' style={laptopStyle}>
-                  <span className='ea-laptop-front' />
-                  <span className='ea-laptop-deck'>
-                    <span className='ea-laptop-keys' />
-                    <span className='ea-laptop-pad' />
-                  </span>
-                  <span className='ea-laptop-hinge'>
-                    <m.span className='ea-laptop-lid' style={{ rotateX: lidRotate }}>
-                      <span className='ea-laptop-lid-back'>
-                        <span className='ea-laptop-lid-title font-ea-display'>{project.title}</span>
-                        <span className='ea-laptop-lid-byline'>
-                          <span aria-hidden className='ea-laptop-lid-dot' />
-                          <span>{`${NAME.first} ${NAME.last}`.trim()}</span>
-                        </span>
-                      </span>
-                      <span className='ea-laptop-screen'>
-                        <LaptopScreen project={project} />
-                      </span>
-                    </m.span>
-                  </span>
-                </m.span>
-              </m.span>
-            </m.span>
-          </AnimatePresence>
-        </span>
-      </m.button>
-      <p className='sr-only' aria-live='polite'>
-        {open ? `${project.title}. ${project.summary} Built with ${project.stack.join(', ')}.` : ''}
-      </p>
-
-      <figcaption className='ea-laptop-caption flex items-center gap-3'>
-        <m.span
-          className='ea-laptop-label text-ea-ink mr-auto text-[15px] font-medium whitespace-nowrap'
-          initial={{ opacity: 0, transform: 'translateX(-12px)' }}
-          animate={started ? { opacity: 1, transform: 'translateX(0px)' } : undefined}
-          transition={reveal(reduceMotion, delays.laptop + 0.45, 0.8)}
-        >
-          <m.span
-            key={index}
-            className='block'
-            initial={{ opacity: 0, transform: 'translateY(6px)' }}
-            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          >
-            {project.label}
-          </m.span>
-        </m.span>
-        <m.span
-          className='ea-laptop-topics text-ea-muted text-[13px] whitespace-nowrap'
-          initial={{ opacity: 0 }}
-          animate={started ? { opacity: 1 } : undefined}
-          transition={reveal(reduceMotion, delays.laptop + 0.6, 0.8)}
-        >
-          <m.span
-            key={index}
-            className='block'
-            initial={{ opacity: 0, transform: 'translateY(6px)' }}
-            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-          >
-            {project.stack.slice(0, 2).map((item, position) => (
-              <Fragment key={item}>
-                {position > 0 && (
-                  <span aria-hidden className='text-ea-accent'>
-                    {' / '}
-                  </span>
-                )}
-                {item}
-              </Fragment>
-            ))}
-          </m.span>
-        </m.span>
-        <m.a
-          href={project.liveUrl ?? PROJECT_CARD.href}
-          target={external ? '_blank' : undefined}
-          rel={external ? 'noreferrer' : undefined}
-          aria-label={external ? `Visit ${project.title}` : `Read about ${project.title}`}
-          className='ea-laptop-arrow relative shrink-0 rounded-full after:absolute after:-inset-2'
-          initial={{ transform: 'scale(0) rotate(-90deg)' }}
-          animate={started ? { transform: 'scale(1) rotate(0deg)' } : undefined}
-          transition={reveal(reduceMotion, delays.laptop + 0.7, 0.7)}
-        >
-          <span className='ea-cta-mark ea-cta-diagonal'>
-            <ArrowUpRightIcon aria-hidden className='ea-cta-arrow ea-cta-arrow-out' strokeWidth={2} />
-            <ArrowUpRightIcon aria-hidden className='ea-cta-arrow ea-cta-arrow-in' strokeWidth={2} />
-          </span>
-        </m.a>
-      </figcaption>
-    </figure>
-  )
-}
-
-
-
-
-
-
-
-
-
 // Slow and heavy, so the layers ease after the cursor instead of tracking it
 const DEPTH_SPRING = { stiffness: 50, damping: 18, mass: 0.9 }
 
 // Quick but soft, so the spotlight glides with the cursor rather than snapping to it
 const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
 
+const SelectedWork = () => {
+  const { MOTION, WORK } = useElias()
+  const reduceMotion = useReduce()
+  const started = useIntroStarted()
+
+  if (!WORK) return null
+
+  return (
+    <m.div
+      className='ea-work'
+      initial={{ opacity: 0, transform: 'translateY(-10px)' }}
+      animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
+      transition={reveal(reduceMotion, MOTION.delays.work, 0.9)}
+    >
+      <InkButton label={WORK.label} href={WORK.href} icon='down' />
+    </m.div>
+  )
+}
+
 const HeroSection = () => {
   // Context
-  const { COMMIT_LOG, IMAGES, MOTION, NAME, PROJECTS, REDUCED } = useElias()
+  const { COMMIT_LOG, IMAGES, MOTION, NAME, REDUCED } = useElias()
 
   // States
   const [opened, setOpened] = useState(false)
@@ -1692,9 +1346,9 @@ const HeroSection = () => {
             </div>
 
             <AuthorIntro />
+            <SelectedWork />
             <OnScreenContext.Provider value={onScreen}>
               {COMMIT_LOG.messages.length > 0 && <CommitLog />}
-              {PROJECTS.length > 0 && <FeaturedLaptop />}
             </OnScreenContext.Provider>
             <SocialLinks />
           </m.div>
@@ -2013,6 +1667,10 @@ const BLOCK_CSS = `
   transform: translate(-160%, 160%);
 }
 
+.ea-cta-down .ea-cta-arrow-in {
+  transform: translateY(-160%);
+}
+
 .ea-cta:disabled {
   opacity: 0.4;
 }
@@ -2037,6 +1695,10 @@ const BLOCK_CSS = `
 
   .ea-cta-diagonal:not(:disabled):hover .ea-cta-arrow-out {
     transform: translate(160%, -160%);
+  }
+
+  .ea-cta-down:not(:disabled):hover .ea-cta-arrow-out {
+    transform: translateY(160%);
   }
 
   .ea-cta:not(:disabled):hover .ea-cta-arrow-in {
@@ -2066,7 +1728,7 @@ const BLOCK_CSS = `
     'figure'
     'intro'
     'pad'
-    'laptop'
+    'work'
     'socials';
   row-gap: 40px;
 }
@@ -2193,20 +1855,10 @@ const BLOCK_CSS = `
   line-height: 1.55;
 }
 
-.ea-laptop {
-  grid-area: laptop;
-}
-
-.ea-laptop-frame {
-  position: relative;
-  aspect-ratio: 324 / 207;
-  border-radius: 10px;
-  background: var(--color-ea-paper);
-  container-type: size;
-}
-
-.ea-laptop-caption {
-  margin-top: 12px;
+.ea-work {
+  grid-area: work;
+  align-self: start;
+  justify-self: start;
 }
 
 .ea-socials {
@@ -2218,7 +1870,7 @@ const BLOCK_CSS = `
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'figure figure'
-      'intro laptop'
+      'intro work'
       'pad pad'
       'socials socials';
     column-gap: 32px;
@@ -2694,31 +2346,11 @@ const BLOCK_CSS = `
     text-wrap: pretty;
   }
 
-  .ea-laptop {
+  .ea-work {
     position: absolute;
-    z-index: 1;
-    top: var(--ea-top);
+    z-index: 3;
+    top: calc(var(--ea-first-top) + 95.2 * var(--ea-u) - 44px);
     right: 0;
-    width: calc(344 * var(--ea-u));
-  }
-
-  .ea-laptop-frame {
-    height: calc(200 * var(--ea-u));
-    aspect-ratio: auto;
-    border-radius: calc(12 * var(--ea-u));
-  }
-
-  .ea-laptop-caption {
-    gap: calc(10 * var(--ea-u));
-    margin-top: calc(8 * var(--ea-u));
-  }
-
-  .ea-laptop-label {
-    font-size: max(12px, 14 * var(--ea-u));
-  }
-
-  .ea-laptop-topics {
-    font-size: max(11px, 12.5 * var(--ea-u));
   }
 
   .ea-socials {
@@ -2734,10 +2366,6 @@ const BLOCK_CSS = `
 
 .ea-link {
   position: relative;
-}
-
-.ea-laptop-arrow .ea-cta-mark {
-  --ea-cta-mark: clamp(22px, 28 * var(--ea-u, 1px), 28px);
 }
 
 @media (hover: hover) {
@@ -2756,14 +2384,6 @@ const BLOCK_CSS = `
   .ea-link:hover::after {
     transform: scaleX(1);
     transform-origin: left;
-  }
-
-  .ea-laptop:hover .ea-laptop-arrow .ea-cta-arrow-out {
-    transform: translate(160%, -160%);
-  }
-
-  .ea-laptop:hover .ea-laptop-arrow .ea-cta-arrow-in {
-    transform: translate(0, 0);
   }
 }
 
@@ -2786,234 +2406,6 @@ const BLOCK_CSS = `
 .ea-has-cursor,
 .ea-has-cursor * {
   cursor: none;
-}
-
-.ea-laptop-stage {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  text-align: left;
-  perspective: 900px;
-}
-
-.ea-laptop-slot,
-.ea-laptop-rise {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-}
-
-.ea-laptop-shadow {
-  position: absolute;
-  bottom: 12cqh;
-  width: 92cqh;
-  height: 12cqh;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(23 20 18 / 0.3), transparent);
-  filter: blur(5px);
-}
-
-.ea-laptop-3d {
-  --ea-deck: #ddd7ce;
-  position: relative;
-  display: block;
-  width: 92cqh;
-  aspect-ratio: 1.6;
-  transform-style: preserve-3d;
-}
-
-.ea-laptop-3d > span {
-  position: absolute;
-}
-
-.ea-laptop-deck {
-  inset: 0;
-  border-radius: 1.6cqh;
-  background: linear-gradient(to bottom, #e4dfd7, var(--ea-deck));
-  box-shadow: inset 0 0 0 1px rgb(23 20 18 / 0.08);
-}
-
-.ea-laptop-keys {
-  position: absolute;
-  inset: 9% 7% auto;
-  height: 46%;
-  border-radius: 0.8cqh;
-  background:
-    repeating-linear-gradient(to right, transparent 0 calc(100% / 14 - 0.35cqh), var(--ea-deck) calc(100% / 14 - 0.35cqh) calc(100% / 14)),
-    repeating-linear-gradient(to bottom, transparent 0 calc(100% / 5 - 0.35cqh), var(--ea-deck) calc(100% / 5 - 0.35cqh) calc(100% / 5)),
-    #3a3532;
-}
-
-.ea-laptop-pad {
-  position: absolute;
-  bottom: 8%;
-  left: 32%;
-  width: 36%;
-  height: 26%;
-  border-radius: 1cqh;
-  background: #d2cbc1;
-  box-shadow: inset 0 0 0 1px rgb(23 20 18 / 0.06);
-}
-
-.ea-laptop-front {
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: 2.4cqh;
-  border-radius: 0 0 1.6cqh 1.6cqh;
-  background: #c4bdb2;
-  transform-origin: top center;
-  transform: rotateX(-90deg);
-}
-
-.ea-laptop-hinge {
-  inset: 0;
-  transform: translateZ(0.8cqh);
-  transform-style: preserve-3d;
-}
-
-.ea-laptop-lid {
-  position: absolute;
-  inset: 0;
-  transform-origin: top center;
-  transform-style: preserve-3d;
-}
-
-.ea-laptop-lid-back,
-.ea-laptop-screen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: 1.6cqh;
-  overflow: hidden;
-  backface-visibility: hidden;
-}
-
-.ea-laptop-lid-back {
-  justify-content: space-between;
-  padding: 7% 8%;
-  background: var(--ea-lid, var(--color-ea-paper));
-  color: var(--ea-lid-type, var(--color-ea-ink));
-  box-shadow: inset 0 0 0 1px rgb(23 20 18 / 0.08);
-  transform: translateZ(0.6cqh);
-}
-
-.ea-laptop-lid-title {
-  max-width: 80%;
-  font-size: 6.4cqh;
-  font-weight: 900;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-.ea-laptop-lid-byline {
-  display: flex;
-  align-items: center;
-  gap: 1.6cqh;
-  font-size: 2.6cqh;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.ea-laptop-lid-dot {
-  width: 2.2cqh;
-  height: 2.2cqh;
-  border-radius: 50%;
-  background: var(--color-ea-accent);
-}
-
-.ea-laptop-screen {
-  padding: 2.6cqh 2.6cqh 3.2cqh;
-  background: #171412;
-  transform: rotateX(180deg);
-}
-
-.ea-laptop-display {
-  position: relative;
-  display: block;
-  flex: 1;
-  overflow: hidden;
-  border-radius: 0.6cqh;
-  background: #0f0d0c;
-}
-
-.ea-laptop-shot {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-.ea-laptop-placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  background:
-    radial-gradient(circle at 85% 110%, rgb(255 72 41 / 0.5), transparent 55%),
-    linear-gradient(160deg, #26211e, #171412 60%);
-}
-
-.ea-laptop-browser {
-  display: flex;
-  align-items: center;
-  gap: 0.9cqh;
-  height: 5.4cqh;
-  padding-inline: 1.8cqh;
-  background: rgb(246 244 240 / 0.06);
-}
-
-.ea-laptop-browser > span:not(.ea-laptop-url) {
-  width: 1.3cqh;
-  height: 1.3cqh;
-  border-radius: 50%;
-  background: rgb(246 244 240 / 0.28);
-}
-
-.ea-laptop-url {
-  margin-left: 1.4cqh;
-  color: rgb(246 244 240 / 0.55);
-  font-family: var(--font-ea-mono);
-  font-size: 2.2cqh;
-  white-space: nowrap;
-}
-
-.ea-laptop-placeholder-title {
-  margin: auto 7% 15%;
-  color: var(--color-ea-page);
-  font-size: 5.6cqh;
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-.ea-laptop-chips {
-  position: absolute;
-  inset: auto 4% 4%;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8cqh;
-}
-
-.ea-laptop-chip {
-  padding: 0.5cqh 1.3cqh;
-  border: 1px solid rgb(246 244 240 / 0.3);
-  border-radius: 999px;
-  background: rgb(23 20 18 / 0.72);
-  color: var(--color-ea-page);
-  font-family: var(--font-ea-mono);
-  font-size: 2.1cqh;
-  line-height: 1.3;
-  white-space: nowrap;
 }
 
 @keyframes ea-breathe {
@@ -3045,8 +2437,7 @@ const Elias = ({
   name = { first: '', last: '' },
   intro = { roles: [], headline: [], description: '' },
   portrait,
-  projects = [],
-  projectCard = { href: '#projects', open: 'Open', close: 'Close and show the next project' },
+  work,
   commitLog,
   socialLinks = [],
   motion,
@@ -3063,8 +2454,7 @@ const Elias = ({
     NAME: name,
     INTRO: intro,
     IMAGES: { portrait },
-    PROJECTS: projects,
-    PROJECT_CARD: projectCard,
+    WORK: work,
     COMMIT_LOG: commitLog ?? EMPTY_COMMIT_LOG,
     SOCIAL_LINKS: socialLinks,
     MOTION: {

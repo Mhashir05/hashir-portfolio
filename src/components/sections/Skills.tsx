@@ -6,7 +6,7 @@ export default function Skills() {
   return (
     <section id="skills" aria-labelledby="skills-title" className="ea-section">
       <div className="ea-section-wrap">
-        <SectionHeading id="skills-title" index="02" label="Skills" title="Tools I work with" />
+        <SectionHeading id="skills-title" index="03" label="Skills" title="Tools I work with" />
 
         <dl className="ea-skill-list">
           {skillGroups.map((group, index) => (
