@@ -31,6 +31,7 @@ export default function ContactForm() {
           name: data.get("name"),
           email: data.get("email"),
           message: data.get("message"),
+          website: data.get("website") ?? "",
         }),
       });
 
@@ -47,15 +48,19 @@ export default function ContactForm() {
     <form className="ea-form" onSubmit={handleSubmit}>
       <label className="ea-field">
         <span>Name</span>
-        <input name="name" type="text" autoComplete="name" required maxLength={120} />
+        <input name="name" type="text" autoComplete="name" required maxLength={100} />
       </label>
       <label className="ea-field">
         <span>Email</span>
-        <input name="email" type="email" autoComplete="email" required maxLength={200} />
+        <input name="email" type="email" autoComplete="email" required maxLength={254} />
       </label>
       <label className="ea-field">
         <span>Message</span>
         <textarea name="message" rows={5} required maxLength={4000} />
+      </label>
+      <label className="ea-honeypot" aria-hidden>
+        <span>Website</span>
+        <input name="website" type="text" tabIndex={-1} autoComplete="off" />
       </label>
 
       <div className="ea-form-footer">

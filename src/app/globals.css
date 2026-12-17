@@ -972,6 +972,14 @@ body {
     box-shadow: 0 2px 0 var(--color-ea-accent);
   }
 
+  .ea-honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
   .ea-form-footer {
     display: flex;
     flex-wrap: wrap;
