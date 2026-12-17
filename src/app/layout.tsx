@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
-import Navbar from "@/components/Navbar";
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
 
 const inter = Inter({
   variable: "--font-inter",
+  weight: "900",
+  subsets: ["latin"],
+});
+
+const figtree = Figtree({
+  variable: "--font-figtree",
+  weight: ["300", "400", "500", "600"],
+  subsets: ["latin"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -24,12 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
+      className={`${inter.variable} ${figtree.variable} ${plexMono.variable} h-full antialiased`}
     >
-     <body className="min-h-full flex flex-col">
-        <SmoothScroll><Navbar />{children}</SmoothScroll>
+      <body className="min-h-full">
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );
 }
-
