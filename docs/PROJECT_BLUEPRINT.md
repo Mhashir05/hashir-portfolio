@@ -9,7 +9,7 @@
 - **Owner:** Muhammad Hashir — Cloud Native Full-Stack Developer, Karachi, Pakistan
 - **Goal:** Premium portfolio that looks like a real developer + UI/UX designer built it. Fully mobile responsive.
 - **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS v4 + `motion` (motion/react, the new name of Framer Motion) + Lenis + lucide-react
-- **Current phase:** REDESIGN (v3) — all 5 build phases done on branch `redesign-v3` (not pushed/merged yet); visual review + assets/text from Hashir pending.
+- **Current phase:** v3 LIVE — `redesign-v3` merged into `main` on 2026-12-17 (v2 backed up as tag `v2-liquid-glass`); portrait, screenshots and final copy approval from Hashir pending.
 - **Voice rule:** Represent Hashir as an INDIVIDUAL everywhere. First person ("I build…"). No "team" / "we" framing.
 
 ## 2. Links / Contact (from CV)
@@ -127,7 +127,7 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 ## 10. Pending from Hashir
 - [ ] Cut-out portrait photo (≈1072×1336, waist crop; a normal photo is fine, background can be removed)
 - [ ] Project screenshots, 16:10 (e.g. 1440×900), one per carousel project + final project list
-- [ ] Hero text: 3-line headline + 1–2 line description → `src/content/hero.ts` (placeholders now; roles placeholder = Full-Stack / Cloud / DevOps)
+- [ ] Hero text: 3-line headline + 1–2 line description → `src/content/hero.ts` (draft written 2026-12-17: "I build web apps / and ship them / to the cloud." + "Software Engineering graduate from Karachi, working across full-stack development and cloud/DevOps." — awaiting Hashir's approval)
 - [ ] 4 personal commit messages → `commitLog` in `src/content/hero.ts`
 - [ ] Screenshot file names: `public/projects/lux-resin.webp`, `nit-mmf.webp`, `eventbridge-ai.webp`, `vehicle-classification.webp` (appear automatically once added)
 - [ ] Saylani + Aptech certificate PDFs
@@ -167,5 +167,9 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] 08f500e — Laptop moved from the hero to a full-bleed `#projects` showcase right after the hero (Hashir's decision, 2026-12-16): real 3D laptop (lid + screen, keyboard base), ~70vw desktop / full width mobile, filters, prev/next, dots, arrow keys; hero top-right slot is now a "Selected work" button; old projects grid removed
 - [x] 2026-12-16: QA: tsc, lint (0 errors), build pass; 0 console errors on `/` and `/certificates` (normal + reduced motion); 375/768/1024/1440 checked; keyboard order checked
 - [x] 2026-12-17: Page order now follows the navbar (Hashir's decision): Hero → About 01 → Skills 02 → Projects 03 → Services 04 → CV 05 → Contact 06 → footer; "Selected work" still scrolls to #projects
+- [x] 2026-12-17: Security audit: no secrets in any branch or commit; `.env*` ignored; npm audit 0 (next 16.5.3, react 19.3.1); contact API hardened (same-origin, strict schema + limits, escaping, honeypot, per-IP rate limit, generic errors); security headers + CSP in next.config (`'unsafe-inline'` kept for Next's inline scripts on static pages and the template's inline styles); PDFs allow framing by the site itself only
+- [x] 2026-12-17: Hero placeholder copy replaced with a first-person draft (pending Hashir's approval)
+- [x] 2026-12-17: GO LIVE — tag `v2-liquid-glass` on old main pushed; `redesign-v3` merged into `main` (no force push), build passed on main, main pushed
 - [ ] CMS / admin panel: ON HOLD
-- [ ] NEXT: Hashir's assets (portrait, screenshots, hero text, commit messages) → final template-comment cleanup → merge to main → deploy
+- [ ] Hashir: confirm `RESEND_API_KEY` in Vercel env vars, test the live contact form once, check the Vercel deploy
+- [ ] NEXT: Hashir's assets (portrait, screenshots, final hero text, commit messages) → final template-comment cleanup
