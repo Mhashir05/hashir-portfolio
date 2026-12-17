@@ -25,15 +25,10 @@ export const navCta = { label: "Contact", href: "#contact" };
 
 export const navStatus = { label: "Open to work", detail: "" };
 
-export const placeholderHeadline = ["Placeholder headline:", "replace with my own", "three lines."];
-
-export const placeholderDescription =
-  "Placeholder description: one or two lines about what I build, to be written by me.";
-
 export const intro = {
   roles: ["Full-Stack", "Cloud", "DevOps"],
-  headline: placeholderHeadline,
-  description: placeholderDescription,
+  headline: ["I build web apps", "and ship them", "to the cloud."],
+  description: "Software Engineering graduate from Karachi, working across full-stack development and cloud/DevOps.",
 };
 
 export const commitLog: EliasCommitLog = {
