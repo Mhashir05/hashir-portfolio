@@ -8,7 +8,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
   return (
     <section id="projects" aria-labelledby="projects-title" className="ea-section">
       <div className="ea-section-wrap">
-        <SectionHeading id="projects-title" index="01" label="Projects" title="Things I have built" />
+        <SectionHeading id="projects-title" index="03" label="Projects" title="Things I have built" />
       </div>
 
       <ProjectShowcase projects={projects} owner={`${profile.name.first} ${profile.name.last}`} />

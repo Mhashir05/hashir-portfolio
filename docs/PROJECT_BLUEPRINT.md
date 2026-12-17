@@ -27,13 +27,16 @@
 
 ```
 /                    Main page (single page, scroll)
-├─ Hero              (template exact)
-├─ About
-├─ Skills
-├─ Projects
-├─ Services
-├─ CV                (CV preview on the page + Download link)
-└─ Contact           (target of the navbar CONTACT button)
+├─ Hero              (template exact; top-right "Selected work" button → #projects)
+├─ 01 About
+├─ 02 Skills
+├─ 03 Projects       (full-bleed 3D laptop showcase, #projects)
+├─ 04 Services
+├─ 05 CV             (CV preview on the page + Download link)
+├─ 06 Contact        (target of the navbar CONTACT button)
+└─ Footer
+
+Page order follows the navbar (Hashir's decision, 2026-12-17).
 
 /certificates        Separate page displaying all certificates
 ```
@@ -79,7 +82,7 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 | Template element | Hashir's version |
 |---|---|
 | Name: ELIAS (orange, line 1) / MONROE (ink, line 2) | **MUHAMMAD** (orange, line 1) / **HASHIR** (ink, line 2) — exact template layout; only font sizes re-tuned so the longer words fit |
-| Hardcover books carousel (3D, tilts to cursor, cover opens on click, slides to next) | **"Selected work" ink button** in the hero's top-right slot, scrolling to `#projects`. The 3D laptop moved out of the hero into a full-bleed `#projects` showcase right after it (Hashir's decision, 2026-12-16): same mechanism (tilt to cursor, hover lifts the lid, click/tap opens it to the screenshot, Escape closes, auto-cycle) plus filter tabs, prev/next, dots and arrow keys |
+| Hardcover books carousel (3D, tilts to cursor, cover opens on click, slides to next) | **"Selected work" ink button** in the hero's top-right slot, scrolling to `#projects`. The 3D laptop moved out of the hero into a full-bleed `#projects` showcase (Hashir's decision, 2026-12-16; placed after Skills since 2026-12-17): same mechanism (tilt to cursor, hover lifts the lid, click/tap opens it to the screenshot, Escape closes, auto-cycle) plus filter tabs, prev/next, dots and arrow keys |
 | "Letter to tomorrow" (typewriter → stamp → envelope → wax seal → postmark) | **Personal commit log** — label "Commit log"; personal commits typed as `git commit -m "…"` → **SHIP IT** stamp → pipeline Build ✓ → Test ✓ → Deploy ✓ → **LIVE · <date>** badge → next commit; counter "Commit 01 / 04" |
 | Author cut-out portrait | Hashir's cut-out photo — transparent background, cropped at the waist, portrait ratio ≈ 1072×1336 (to be supplied) |
 
@@ -163,5 +166,6 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] 4ec34e1 — Hero roles stay on one line on desktop; on phones a wrap can never leave a "/" at a line end
 - [x] 08f500e — Laptop moved from the hero to a full-bleed `#projects` showcase right after the hero (Hashir's decision, 2026-12-16): real 3D laptop (lid + screen, keyboard base), ~70vw desktop / full width mobile, filters, prev/next, dots, arrow keys; hero top-right slot is now a "Selected work" button; old projects grid removed
 - [x] 2026-12-16: QA: tsc, lint (0 errors), build pass; 0 console errors on `/` and `/certificates` (normal + reduced motion); 375/768/1024/1440 checked; keyboard order checked
+- [x] 2026-12-17: Page order now follows the navbar (Hashir's decision): Hero → About 01 → Skills 02 → Projects 03 → Services 04 → CV 05 → Contact 06 → footer; "Selected work" still scrolls to #projects
 - [ ] CMS / admin panel: ON HOLD
 - [ ] NEXT: Hashir's assets (portrait, screenshots, hero text, commit messages) → final template-comment cleanup → merge to main → deploy

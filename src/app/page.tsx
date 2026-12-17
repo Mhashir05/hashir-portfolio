@@ -36,9 +36,9 @@ export default function Home() {
       socialLinks={socialLinks}
     >
       <MotionProvider>
-        <Projects projects={projectsWithScreenshots} />
         <About />
         <Skills />
+        <Projects projects={projectsWithScreenshots} />
         <Services />
         <Cv />
         <Contact />
