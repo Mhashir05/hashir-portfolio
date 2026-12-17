@@ -26,6 +26,8 @@ import { EASE, useMediaQuery } from "./motion";
 
 const CYCLE_MS = 5200;
 
+const SWIPE = { distance: 48, ratio: 1.4 };
+
 const TILT = { pitch: 5, turn: 9 };
 
 const POSE = {
@@ -128,6 +130,8 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLButtonElement>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
 
   const inView = useInView(sectionRef, { amount: 0.35 });
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -232,6 +236,12 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
   const handleToggle = () => {
     peek.set(0);
 
+    if (swipedRef.current) {
+      swipedRef.current = false;
+
+      return;
+    }
+
     if (open) {
       close();
       setAnnouncement("Laptop closed");
@@ -271,6 +281,33 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
     pointerY.set(Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1)));
   };
 
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    swipedRef.current = false;
+    swipeRef.current = event.pointerType === "mouse" ? null : { x: event.clientX, y: event.clientY };
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const start = swipeRef.current;
+
+    swipeRef.current = null;
+
+    if (!start || total < 2) return;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+
+    if (Math.abs(dx) < SWIPE.distance || Math.abs(dx) < Math.abs(dy) * SWIPE.ratio) return;
+
+    swipedRef.current = true;
+
+    if (dx < 0) goNext();
+    else goPrevious();
+
+    window.setTimeout(() => {
+      swipedRef.current = false;
+    }, 400);
+  };
+
   const handlePointerLeave = () => {
     setHovered(false);
     pointerX.set(0);
@@ -279,6 +316,7 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
   };
 
   const action = finePointer ? "Click" : "Tap";
+  const hint = total > 1 && !finePointer ? `${action} to ${open ? "close" : "open"}, swipe for more` : `${action} the laptop to ${open ? "close it" : "open it"}`;
 
   return (
     <div
@@ -316,12 +354,17 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
         onPointerEnter={() => setHovered(true)}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          swipeRef.current = null;
+        }}
       >
         <button
           ref={viewRef}
           type="button"
           aria-expanded={open}
-          aria-label={`${open ? "Close" : "Open"} the laptop for ${project.title}`}
+          aria-label={`${project.title}: ${open ? "close" : "open"} the laptop`}
           className="ea-device-view"
           onPointerEnter={() => {
             if (tiltActive && !open) peek.set(1);
@@ -361,7 +404,7 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
               <ArrowLeftIcon aria-hidden strokeWidth={1.75} />
             </button>
           )}
-          <p className="ea-showcase-hint">{`${action} the laptop to ${open ? "close it" : "open it"}`}</p>
+          <p className="ea-showcase-hint">{hint}</p>
           {total > 1 && (
             <button type="button" className="ea-round-button" aria-label="Next project" onClick={goNext}>
               <ArrowRightIcon aria-hidden strokeWidth={1.75} />

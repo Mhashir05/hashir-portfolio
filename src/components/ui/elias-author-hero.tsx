@@ -1280,7 +1280,7 @@ const HeroSection = () => {
 
         <div className='ea-wrap ea-stage'>
           <m.div ref={canvasRef} className='ea-canvas' style={spotStyle}>
-            <div className='ea-figure'>
+            <div className={cn('ea-figure', !IMAGES.portrait && 'is-empty')}>
               <div className='ea-layer ea-layer-name ea-layer-base'>
                 <h1 className='ea-name font-ea-display font-black uppercase'>
                   <span className='sr-only'>{`${NAME.first} ${NAME.last}`}</span>
@@ -1727,8 +1727,8 @@ const BLOCK_CSS = `
   grid-template-areas:
     'figure'
     'intro'
-    'pad'
     'work'
+    'pad'
     'socials';
   row-gap: 40px;
 }
@@ -1797,6 +1797,10 @@ const BLOCK_CSS = `
 }
 
 /* The paper the portrait stands on, where the composition's desk sits on a wide screen */
+.ea-figure.is-empty::after {
+  display: none;
+}
+
 .ea-figure::after {
   content: '';
   display: block;
@@ -1825,7 +1829,7 @@ const BLOCK_CSS = `
   display: flex;
   flex-wrap: wrap;
   gap: 0.4em 0.75em;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   margin-bottom: 14px;
 }
@@ -1940,7 +1944,7 @@ const BLOCK_CSS = `
   padding: 0 0 0 0.16em;
   border: 2px solid var(--color-ea-accent);
   border-radius: 50%;
-  color: var(--color-ea-accent);
+  color: var(--color-ea-accent-text);
   font-family: var(--font-ea-sans);
   font-size: 10.5px;
   font-weight: 700;
@@ -1962,7 +1966,7 @@ const BLOCK_CSS = `
 }
 
 .ea-commit-stamp.is-pressed {
-  background: var(--color-ea-accent);
+  background: var(--color-ea-accent-text);
   color: var(--color-ea-page);
   transform: rotate(0deg) scale(0.86);
 }
@@ -2388,6 +2392,26 @@ const BLOCK_CSS = `
 }
 
 /* The splash's name fills most of the width but never grows past its 1440 size, and keeps clear of the edges */
+.ea-splash {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+@media (pointer: coarse) {
+  .ea-nav-link,
+  .ea-socials a {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .ea-nav-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 .ea-splash-name {
   width: min(88vw, 130svh);
   max-height: 70%;
