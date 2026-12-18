@@ -1082,6 +1082,13 @@ body {
     pointer-events: none;
   }
 
+  .ea-cert-preview img.ea-pdf-frame {
+    vertical-align: top;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   .ea-cert-issuer {
     color: var(--color-ea-muted);
     font-family: var(--font-ea-mono);

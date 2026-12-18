@@ -44,7 +44,12 @@ export default function CertificatesPage() {
                           file={certificate.file}
                           meta="PDF certificate"
                           frameTitle={`${certificate.title} preview`}
-                          view="Fit"
+                          thumbnail={{
+                            src: certificate.preview,
+                            width: 1080,
+                            height: 768,
+                            sizes: "(min-width: 1200px) 33vw, (min-width: 768px) 50vw, 100vw",
+                          }}
                         />
                       </div>
                       <p className="ea-cert-issuer">{certificate.issuer}</p>
