@@ -929,7 +929,7 @@ const Pipeline = ({ message, date }: PipelineProps) => {
   return (
     <span aria-hidden className='ea-pipeline'>
       <span className='ea-pipeline-commit'>
-        <span className='text-ea-accent'>{shortHash(message)}</span>
+        <span className='text-ea-accent-text'>{shortHash(message)}</span>
         <span className='ea-pipeline-message'>{message}</span>
       </span>
 
@@ -2105,7 +2105,7 @@ const BLOCK_CSS = `
   padding: 7px 14px;
   border: 2px solid var(--color-ea-accent);
   border-radius: 999px;
-  color: var(--color-ea-accent);
+  color: var(--color-ea-accent-text);
   font-family: var(--font-ea-sans);
   font-size: 12px;
   font-weight: 700;

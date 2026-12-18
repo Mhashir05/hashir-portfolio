@@ -364,7 +364,6 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
           ref={viewRef}
           type="button"
           aria-expanded={open}
-          aria-label={`${project.title}: ${open ? "close" : "open"} the laptop`}
           className="ea-device-view"
           onPointerEnter={() => {
             if (tiltActive && !open) peek.set(1);
@@ -372,6 +371,7 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
           onPointerLeave={() => peek.set(0)}
           onClick={handleToggle}
         >
+          <span className="sr-only">{`${project.title}: ${open ? "close" : "open"} the laptop`}</span>
           <AnimatePresence initial={false} custom={direction}>
             <m.span
               key={`${filter}-${project.slug}`}
