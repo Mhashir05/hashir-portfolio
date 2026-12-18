@@ -1,4 +1,4 @@
-import { DrawnRule, RiseWords, Written } from "./motion";
+import { DrawnRule, RiseWords, Written } from "./reveal";
 
 type SectionHeadingProps = {
   index: string;

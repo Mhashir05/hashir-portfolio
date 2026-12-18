@@ -1,5 +1,5 @@
 import { skillGroups } from "@/content/skills";
-import { Written } from "./motion";
+import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
 export default function Skills() {

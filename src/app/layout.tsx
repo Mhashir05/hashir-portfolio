@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import RevealObserver from "@/components/RevealObserver";
 import SmoothScroll from "@/components/SmoothScroll";
 
 const inter = Inter({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <SmoothScroll>{children}</SmoothScroll>
+        <RevealObserver />
       </body>
     </html>
   );

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/sections/Footer";
-import { MotionProvider, Written } from "@/components/sections/motion";
+import { MotionProvider } from "@/components/sections/motion";
+import { Written } from "@/components/sections/reveal";
 import PdfPreview from "@/components/sections/PdfPreview";
 import SectionHeading from "@/components/sections/SectionHeading";
-import { EliasStyles, InkButton } from "@/components/ui/elias-author-hero";
+import { InkButton } from "@/components/ui/elias-author-hero";
 import { certificates } from "@/content/certificates";
 import { profile } from "@/content/hero";
 
@@ -16,7 +17,6 @@ export const metadata: Metadata = {
 export default function CertificatesPage() {
   return (
     <>
-      <EliasStyles />
       <MotionProvider>
         <main className="bg-ea-page text-ea-ink font-ea-sans min-h-svh">
           <div className="ea-section-wrap ea-page-header">
@@ -44,7 +44,12 @@ export default function CertificatesPage() {
                           file={certificate.file}
                           meta="PDF certificate"
                           frameTitle={`${certificate.title} preview`}
-                          view="Fit"
+                          thumbnail={{
+                            src: certificate.preview,
+                            width: 1080,
+                            height: 768,
+                            sizes: "(min-width: 1200px) 33vw, (min-width: 768px) 50vw, 100vw",
+                          }}
                         />
                       </div>
                       <p className="ea-cert-issuer">{certificate.issuer}</p>

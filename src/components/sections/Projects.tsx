@@ -1,7 +1,7 @@
 import type { Project } from "@/content/projects";
 import { profile } from "@/content/hero";
 import ProjectShowcase from "./ProjectShowcase";
-import { Written } from "./motion";
+import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
 export default function Projects({ projects }: { projects: Project[] }) {
