@@ -4,7 +4,7 @@ import Footer from "@/components/sections/Footer";
 import { MotionProvider, Written } from "@/components/sections/motion";
 import PdfPreview from "@/components/sections/PdfPreview";
 import SectionHeading from "@/components/sections/SectionHeading";
-import { EliasStyles, InkButton } from "@/components/ui/elias-author-hero";
+import { InkButton } from "@/components/ui/elias-author-hero";
 import { certificates } from "@/content/certificates";
 import { profile } from "@/content/hero";
 
@@ -16,7 +16,6 @@ export const metadata: Metadata = {
 export default function CertificatesPage() {
   return (
     <>
-      <EliasStyles />
       <MotionProvider>
         <main className="bg-ea-page text-ea-ink font-ea-sans min-h-svh">
           <div className="ea-section-wrap ea-page-header">
