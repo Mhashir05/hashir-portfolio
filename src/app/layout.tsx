@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -25,6 +25,10 @@ export const metadata: Metadata = {
   title: "Muhammad Hashir — Cloud Native Full-Stack Developer",
   description:
     "Portfolio of Muhammad Hashir — Cloud Native Full-Stack Developer based in Karachi. Full-stack, cloud & DevOps, and AI integration.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f6f4f0",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

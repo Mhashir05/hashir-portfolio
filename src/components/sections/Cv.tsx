@@ -2,6 +2,7 @@ import Link from "next/link";
 import { InkButton } from "@/components/ui/elias-author-hero";
 import { education, experience, type TimelineEntry } from "@/content/experience";
 import { profile } from "@/content/hero";
+import PdfPreview from "./PdfPreview";
 import { Written } from "./motion";
 import SectionHeading from "./SectionHeading";
 
@@ -50,10 +51,23 @@ export default function Cv() {
 
           <Written className="ea-cv-preview">
             <div className="ea-cv-paper">
-              <iframe src={`${profile.resume}#toolbar=0&navpanes=0&view=FitH`} title="Resume preview" loading="lazy" />
+              <PdfPreview
+                file={profile.resume}
+                title="Resume"
+                meta={`PDF · ${profile.name.first} ${profile.name.last}`}
+                frameTitle="Resume preview"
+                actions={
+                  <>
+                    <InkButton label="Open" href={profile.resume} icon="up-right" external />
+                    <a href={profile.resume} download className="ea-text-link">
+                      Download
+                    </a>
+                  </>
+                }
+              />
             </div>
             <div className="ea-cv-actions">
-              <InkButton label="Download CV" href={profile.resume} download />
+              <InkButton label="Download CV" href={profile.resume} download className="ea-cv-download" />
               <Link href="/certificates" className="ea-text-link">
                 View certificates
               </Link>

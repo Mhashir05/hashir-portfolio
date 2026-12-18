@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/sections/Footer";
 import { MotionProvider, Written } from "@/components/sections/motion";
+import PdfPreview from "@/components/sections/PdfPreview";
 import SectionHeading from "@/components/sections/SectionHeading";
 import { EliasStyles, InkButton } from "@/components/ui/elias-author-hero";
 import { certificates } from "@/content/certificates";
@@ -39,11 +40,11 @@ export default function CertificatesPage() {
                   <Written key={certificate.file} as="li" delay={0.08 * index}>
                     <article aria-labelledby={`certificate-${index}`}>
                       <div className="ea-cert-preview">
-                        <iframe
-                          src={`${certificate.file}#toolbar=0&navpanes=0&view=Fit`}
-                          title={`${certificate.title} preview`}
-                          loading="lazy"
-                          tabIndex={-1}
+                        <PdfPreview
+                          file={certificate.file}
+                          meta="PDF certificate"
+                          frameTitle={`${certificate.title} preview`}
+                          view="Fit"
                         />
                       </div>
                       <p className="ea-cert-issuer">{certificate.issuer}</p>

@@ -11,7 +11,7 @@ export default function SectionHeading({ index, label, title, id }: SectionHeadi
   return (
     <header className="ea-section-head">
       <Written as="p" className="ea-eyebrow">
-        <span className="text-ea-accent">{index}</span>
+        <span className="text-ea-accent-text">{index}</span>
         <span aria-hidden className="text-ea-accent">/</span>
         <span>{label}</span>
       </Written>

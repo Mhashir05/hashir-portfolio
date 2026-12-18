@@ -4,7 +4,7 @@ export default function Footer({ homeHref = "#top" }: { homeHref?: string }) {
   return (
     <footer className="ea-footer">
       <div className="ea-section-wrap ea-footer-inner">
-        <a href={homeHref} className="ea-footer-mark" aria-label={homeHref === "#top" ? "Back to top" : "Home"}>
+        <a href={homeHref} className="ea-footer-mark" aria-label={`${profile.wordmark}, ${homeHref === "#top" ? "back to top" : "home"}`}>
           {profile.wordmark}
         </a>
         <p className="ea-footer-copy">
