@@ -29,5 +29,11 @@ The design template is `docs/elias-template.txt` (the "Elias" editorial author h
 Next.js (App Router), TypeScript, Tailwind CSS v4, `motion` (motion/react), Lenis, lucide-react. Static content in TypeScript files. Deployed on Vercel. Contact form: Next.js API route + Resend (key in `.env.local`, not committed).
 
 ## Git
-- Work on branch `redesign-v3`. `main` holds the live v2 site; do not touch it until the redesign is approved.
-- Hashir works on two laptops synced via GitHub: commit and push at the end of each session.
+- main is LIVE (Vercel deploys it automatically). Never commit directly
+  to main.
+- For every task, create a branch from main (e.g. fix/mobile, feat/cms),
+  commit there, and merge into main only after tsc, lint, build and
+  console checks pass. No force pushes.
+- Backup tag v2-liquid-glass marks the old v2 site (rollback point).
+- Hashir works on two laptops synced via GitHub: commit and push at the
+  end of each session.
