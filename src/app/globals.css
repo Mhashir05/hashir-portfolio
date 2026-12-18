@@ -1115,12 +1115,6 @@ body {
     margin-top: 20px;
   }
 
-  .ea-section,
-  .ea-footer {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 1200px;
-  }
-
   .ea-pdf-card {
     display: none;
   }
