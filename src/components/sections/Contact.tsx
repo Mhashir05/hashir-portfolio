@@ -1,6 +1,6 @@
 import { profile } from "@/content/hero";
 import ContactForm from "./ContactForm";
-import { Written } from "./motion";
+import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
 export default function Contact() {

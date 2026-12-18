@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Footer from "@/components/sections/Footer";
-import { MotionProvider, Written } from "@/components/sections/motion";
+import { MotionProvider } from "@/components/sections/motion";
+import { Written } from "@/components/sections/reveal";
 import PdfPreview from "@/components/sections/PdfPreview";
 import SectionHeading from "@/components/sections/SectionHeading";
 import { InkButton } from "@/components/ui/elias-author-hero";

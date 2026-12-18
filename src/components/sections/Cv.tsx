@@ -3,7 +3,7 @@ import { InkButton } from "@/components/ui/elias-author-hero";
 import { education, experience, type TimelineEntry } from "@/content/experience";
 import { profile } from "@/content/hero";
 import PdfPreview from "./PdfPreview";
-import { Written } from "./motion";
+import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
 function Timeline({ title, entries }: { title: string; entries: TimelineEntry[] }) {

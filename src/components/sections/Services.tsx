@@ -1,5 +1,5 @@
 import { services } from "@/content/services";
-import { Written } from "./motion";
+import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
 export default function Services() {
