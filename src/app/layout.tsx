@@ -32,12 +32,26 @@ export const viewport: Viewport = {
   themeColor: "#f6f4f0",
 };
 
+const REVEAL_SCRIPT = `(function () {
+  var root = document.documentElement;
+  root.classList.add("ea-reveal-ready");
+  window.addEventListener("load", function () {
+    window.setTimeout(function () {
+      if (!root.classList.contains("ea-reveal-live")) root.classList.remove("ea-reveal-ready");
+    }, 5000);
+  });
+})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${inter.variable} ${figtree.variable} ${plexMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
+      </head>
       <body className="min-h-full">
         <SmoothScroll>{children}</SmoothScroll>
         <RevealObserver />
