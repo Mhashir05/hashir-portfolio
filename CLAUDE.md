@@ -26,7 +26,7 @@ The design template is `docs/elias-template.txt` (the "Elias" editorial author h
 - Keep `prefers-reduced-motion` support and fine-pointer-only hover effects from the template.
 
 ## Stack
-Next.js (App Router), TypeScript, Tailwind CSS v4, `motion` (motion/react), Lenis, lucide-react. Static content in TypeScript files. Deployed on Vercel. Contact form: Next.js API route + Resend (key in `.env.local`, not committed).
+Next.js (App Router), TypeScript, Tailwind CSS v4, `motion` (motion/react), Lenis, lucide-react. Content lives in `content/*.yaml`, edited through Keystatic at `/keystatic` (local mode in dev, GitHub mode in production) and read at build time by `src/lib/content.ts`; see `docs/CMS_GUIDE.md`. Deployed on Vercel. Contact form: Next.js API route + Resend (key in `.env.local`, not committed).
 
 ## Git
 - main is LIVE (Vercel deploys it automatically). Never commit directly

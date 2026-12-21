@@ -127,19 +127,19 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 ## 10. Pending from Hashir
 - [ ] Cut-out portrait photo (≈1072×1336, waist crop; a normal photo is fine, background can be removed)
 - [ ] Project screenshots, 16:10 (e.g. 1440×900), one per carousel project + final project list
-- [ ] Hero text: 3-line headline + 1–2 line description → `src/content/hero.ts` (draft written 2026-12-17: "I build web apps / and ship them / to the cloud." + "Software Engineering graduate from Karachi, working across full-stack development and cloud/DevOps." — awaiting Hashir's approval)
-- [ ] 4 personal commit messages → `commitLog` in `src/content/hero.ts`
-- [ ] Screenshot file names: `public/projects/lux-resin.webp`, `nit-mmf.webp`, `eventbridge-ai.webp`, `vehicle-classification.webp` (appear automatically once added)
+- [ ] Hero text: 3-line headline + 1–2 line description → Keystatic **Hero** (`content/hero.yaml`) (draft written 2026-12-17: "I build web apps / and ship them / to the cloud." + "Software Engineering graduate from Karachi, working across full-stack development and cloud/DevOps." — awaiting Hashir's approval)
+- [ ] 4 personal commit messages → Keystatic **Hero** → Commit log messages
+- [ ] Project screenshots: upload in Keystatic **Projects** → Screenshot (saved as `public/projects/<slug>/screenshot.<ext>`)
 - [ ] Saylani + Aptech certificate PDFs
 - [ ] Create `.env.local` (RESEND key) on this laptop and test the contact form once
 
 ## 11. Carried over from v2 (still valid)
 - Contact form backend: Next.js API route + Resend (key in `.env.local` + Vercel env vars)
-- Certificate PDFs in `public/certificates/`; resume at `public/resume.pdf`
+- Certificate PDFs and previews in `public/certificates/<slug>/` (old `/certificates/<slug>.pdf` URLs redirect); resume at `public/resume.pdf`
 - `/api/contact` now reads the Resend key per request (build no longer fails without `.env.local`)
 - Code style: no code comments; `<a href="...">` opening tag always written in full
 - Multi-machine workflow (office + home laptops) synced via GitHub
-- Future phase (optional): Firebase integration + admin panel — CMS is ON HOLD (2026-12-16)
+- CMS: Keystatic (Git-based) replaced the Firebase idea (Hashir's decision, 2026-12-21); see `docs/CMS_GUIDE.md`
 
 ## 12. Working across chats (how to)
 - Keep THIS blueprint in **Project knowledge** (claude.ai chats) AND in the repo at `docs/PROJECT_BLUEPRINT.md` (Claude Code). Keep both copies in sync.
@@ -175,6 +175,7 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [x] 2026-12-18: Performance phase on branch `perf/mobile`: template CSS moved from a JS string into `elias-author-hero.css`; section scroll reveals (`Written`, `RiseWords`, `DrawnRule`) are now server-rendered with CSS transitions and one shared `RevealObserver` (same values, easing and delays); `/certificates` shows WebP thumbnails via `next/image` instead of PDF iframes (real PDF only on Open/Download); `content-visibility` removed from sections because IntersectionObserver missed reveals inside it. Tried and reverted (no measurable gain or a visual risk): Lenis loaded on idle, near-viewport hydration of the showcase and contact form, no preload for Figtree/Plex Mono. Lighthouse mobile, median of 5 (main → branch): `/` perf 74 → 72, TBT 1602 → 1982 ms, LCP 0.94 → 1.12 s (within this machine's noise); `/certificates` perf 72 → 78, LCP 3.50 → 0.94 s; desktop `/certificates` perf 94 → 100. Merged into `main`
 - [x] 2026-12-21: Reveal fallback on branch `fix/reveal-fallback` (content must never stay hidden): progressive enhancement, so reveal targets are visible by default and only hidden under `html.ea-reveal-ready`, set by a tiny inline script in `<head>` before first paint (no JS = everything visible; if the app JS never starts, the class is removed 5 s after load). `RevealObserver` keeps the IntersectionObserver and adds a sweep that reveals every pending element in or above the viewport on scroll end (`scrollend` + debounced `scroll`), resize, hash and nav-link jumps, back/forward (`popstate`, `pageshow`), plus a 1.5 s safety check that shows any element in or above the viewport instantly if it is still hidden. Same values, easing and delays; reduced motion still instant. Desktop and mobile look identical to `main`. Merged into `main`
 - [ ] Hero animation rewrite (splash mask, letter-by-letter name, motion springs into CSS) POSTPONED (Hashir, 2026-12-18): first measure the live site on PageSpeed Insights. Remaining cost on `/` is the hero's first layout during HTML parse, the hydration of the motion-heavy hero and the intro animations
-- [ ] CMS / admin panel: ON HOLD
+- [x] 2026-12-21: CMS with Keystatic on branch `feat/cms` (Hashir's decision): all content moved from `src/content/*.ts` into `content/*.yaml` (singletons profile, hero, about, skills, cv; collections projects, services, experience, education, certificates) with required fields, length limits and URL validation; read at build time by a server-only reader (`src/lib/content.ts`), so `/` and `/certificates` stay static and the public JS is unchanged (no Keystatic code in public chunks). Admin at `/keystatic` (own root layout; public routes in the `(site)` group): local mode in dev, GitHub mode in production committing to `main`; shows a "not configured" page when env vars are missing. noindex (meta, X-Robots-Tag, robots.txt). Wider CSP only on `/keystatic` and `/api/keystatic` (api.github.com, raw/avatars.githubusercontent.com, Google Fonts for the admin UI, form-action github.com). Render identical to `main` at 375/1440. Merged into `main`
+- [ ] Hashir: create the Keystatic GitHub App, add the 4 env vars in Vercel, redeploy and log in at `/keystatic` (steps in `docs/CMS_GUIDE.md`). Note: branch protection that requires PRs on `main` would block Keystatic commits
 - [ ] Hashir: confirm `RESEND_API_KEY` in Vercel env vars, test the live contact form once, check the Vercel deploy
 - [ ] NEXT: Hashir's assets (portrait, screenshots, final hero text, commit messages) → final template-comment cleanup
