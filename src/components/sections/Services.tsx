@@ -1,8 +1,10 @@
-import { services } from "@/content/services";
+import { getServices } from "@/lib/content";
 import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
-export default function Services() {
+export default async function Services() {
+  const services = await getServices();
+
   return (
     <section id="services" aria-labelledby="services-title" className="ea-section">
       <div className="ea-section-wrap">

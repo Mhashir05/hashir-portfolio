@@ -6,15 +6,16 @@ import { Written } from "@/components/sections/reveal";
 import PdfPreview from "@/components/sections/PdfPreview";
 import SectionHeading from "@/components/sections/SectionHeading";
 import { InkButton } from "@/components/ui/elias-author-hero";
-import { certificates } from "@/content/certificates";
-import { profile } from "@/content/hero";
+import { getCertificates, getProfile } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Certificates — Muhammad Hashir",
   description: "Certificates and internship letters earned by Muhammad Hashir.",
 };
 
-export default function CertificatesPage() {
+export default async function CertificatesPage() {
+  const [profile, certificates] = await Promise.all([getProfile(), getCertificates()]);
+
   return (
     <>
       <MotionProvider>
@@ -58,7 +59,7 @@ export default function CertificatesPage() {
                       </h2>
                       <div className="ea-cert-actions">
                         <InkButton label="Open" href={certificate.file} icon="up-right" external />
-                        <a href={certificate.file} download className="ea-text-link text-[15px]">
+                        <a href={certificate.file} download={`${certificate.slug}.pdf`} className="ea-text-link text-[15px]">
                           Download PDF
                         </a>
                       </div>

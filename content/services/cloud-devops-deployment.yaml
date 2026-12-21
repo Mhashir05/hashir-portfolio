@@ -1,0 +1,8 @@
+title: Cloud & DevOps Deployment
+description: Dockerized deployments to AWS behind NGINX, with automated CI/CD pipelines.
+tags:
+  - Docker
+  - AWS EC2
+  - NGINX
+  - GitHub Actions
+order: 2

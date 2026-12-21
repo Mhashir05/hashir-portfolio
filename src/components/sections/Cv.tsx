@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { InkButton } from "@/components/ui/elias-author-hero";
-import { education, experience, type TimelineEntry } from "@/content/experience";
-import { profile } from "@/content/hero";
+import { getEducation, getExperience, getProfile } from "@/lib/content";
+import type { TimelineEntry } from "@/lib/content-types";
 import PdfPreview from "./PdfPreview";
 import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
@@ -37,7 +37,9 @@ function Timeline({ title, entries }: { title: string; entries: TimelineEntry[] 
   );
 }
 
-export default function Cv() {
+export default async function Cv() {
+  const [profile, experience, education] = await Promise.all([getProfile(), getExperience(), getEducation()]);
+
   return (
     <section id="cv" aria-labelledby="cv-title" className="ea-section">
       <div className="ea-section-wrap">

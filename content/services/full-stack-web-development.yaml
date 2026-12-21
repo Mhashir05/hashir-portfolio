@@ -1,0 +1,10 @@
+title: Full-Stack Web Development
+description: >-
+  End-to-end apps with Next.js, TypeScript and Node.js, from the database schema
+  to the last pixel.
+tags:
+  - Next.js
+  - TypeScript
+  - Node.js
+  - PostgreSQL
+order: 1

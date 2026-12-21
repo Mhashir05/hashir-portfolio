@@ -37,6 +37,15 @@ const embeddableDocuments = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/certificates/:slug([a-z0-9-]+)\\.pdf",
+        destination: "/certificates/:slug/certificate.pdf",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

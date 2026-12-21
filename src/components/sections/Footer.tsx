@@ -1,6 +1,8 @@
-import { profile } from "@/content/hero";
+import { getProfile } from "@/lib/content";
 
-export default function Footer({ homeHref = "#top" }: { homeHref?: string }) {
+export default async function Footer({ homeHref = "#top" }: { homeHref?: string }) {
+  const profile = await getProfile();
+
   return (
     <footer className="ea-footer">
       <div className="ea-section-wrap ea-footer-inner">

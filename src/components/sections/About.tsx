@@ -1,8 +1,10 @@
-import { aboutParagraphs, aboutTitle, focusAreas } from "@/content/about";
+import { getAbout } from "@/lib/content";
 import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
-export default function About() {
+export default async function About() {
+  const { title: aboutTitle, paragraphs: aboutParagraphs, focusAreas } = await getAbout();
+
   return (
     <section id="about" aria-labelledby="about-title" className="ea-section">
       <div className="ea-section-wrap">

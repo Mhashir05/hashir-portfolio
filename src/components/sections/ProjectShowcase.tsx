@@ -21,7 +21,7 @@ import {
   type PointerEvent,
 } from "react";
 import { InkButton } from "@/components/ui/elias-author-hero";
-import { projectFilters, type Project, type ProjectFilter } from "@/content/projects";
+import { projectFilters, type Project, type ProjectFilter } from "@/lib/content-types";
 import { EASE, useMediaQuery } from "./motion";
 
 const CYCLE_MS = 5200;
