@@ -1,8 +1,10 @@
-import { skillGroups } from "@/content/skills";
+import { getSkillGroups } from "@/lib/content";
 import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
-export default function Skills() {
+export default async function Skills() {
+  const skillGroups = await getSkillGroups();
+
   return (
     <section id="skills" aria-labelledby="skills-title" className="ea-section">
       <div className="ea-section-wrap">

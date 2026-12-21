@@ -1,10 +1,11 @@
-import type { Project } from "@/content/projects";
-import { profile } from "@/content/hero";
+import { getProfile, getProjects } from "@/lib/content";
 import ProjectShowcase from "./ProjectShowcase";
 import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
-export default function Projects({ projects }: { projects: Project[] }) {
+export default async function Projects() {
+  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+
   return (
     <section id="projects" aria-labelledby="projects-title" className="ea-section">
       <div className="ea-section-wrap">

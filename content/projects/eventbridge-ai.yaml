@@ -1,0 +1,18 @@
+title: EventBridge AI
+label: Final year project
+summary: >-
+  AI-powered event discovery and recommendations for Karachi communities, with
+  semantic search over a vector database.
+categories:
+  - AI
+stack:
+  - Laravel
+  - PHP
+  - Python
+  - Django
+  - MySQL
+  - Qdrant
+  - LangChain
+liveUrl: https://eventbridgeai.com
+featured: false
+order: 3

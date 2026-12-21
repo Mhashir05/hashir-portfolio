@@ -1,0 +1,24 @@
+title: Lux Resin
+label: Featured project
+summary: >-
+  A full end-to-end e-commerce catalogue with authentication, product management
+  and a polished storefront, containerized with Docker and shipped to AWS EC2
+  behind NGINX with GitHub Actions CI/CD.
+categories:
+  - Web
+  - Cloud/DevOps
+stack:
+  - Next.js 14
+  - TypeScript
+  - Tailwind
+  - PostgreSQL
+  - Prisma
+  - Next-Auth
+  - Docker
+  - AWS EC2
+  - NGINX
+  - GitHub Actions
+liveUrl: https://lux-resin-impression.vercel.app
+status: In development
+featured: true
+order: 1

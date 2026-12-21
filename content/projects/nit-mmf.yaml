@@ -1,0 +1,13 @@
+title: NIT-MMF
+label: Landing page
+summary: >-
+  A conversion-focused single-page marketing site for National Investment
+  Trust's Money Market Fund, built for speed and clarity.
+categories:
+  - Web
+stack:
+  - Next.js
+  - Tailwind
+  - Vercel
+featured: false
+order: 2

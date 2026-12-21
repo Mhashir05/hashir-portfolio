@@ -1,0 +1,8 @@
+title: AI Integration & Automation
+description: LLM features, semantic search and vector databases wired into real products.
+tags:
+  - LangChain
+  - Qdrant
+  - Embeddings
+  - Python
+order: 4

@@ -7,38 +7,28 @@ import { MotionProvider } from "@/components/sections/motion";
 import Projects from "@/components/sections/Projects";
 import Services from "@/components/sections/Services";
 import Skills from "@/components/sections/Skills";
-import {
-  commitLog,
-  intro,
-  navCta,
-  navLinks,
-  navStatus,
-  profile,
-  selectedWork,
-  socialLinks,
-} from "@/content/hero";
-import { projects } from "@/content/projects";
-import { withScreenshots } from "@/lib/project-screenshots";
+import { getHero, getProfile } from "@/lib/content";
+import { commitLogLabels, navCta, navLinks, selectedWork, socialLinksFor } from "@/lib/site";
 
-export default function Home() {
-  const projectsWithScreenshots = withScreenshots(projects);
+export default async function Home() {
+  const [profile, hero] = await Promise.all([getProfile(), getHero()]);
 
   return (
     <Elias
       brand={{ name: profile.wordmark, href: "#top" }}
       navLinks={navLinks}
       navCta={navCta}
-      navStatus={navStatus}
+      navStatus={{ label: hero.status, detail: "" }}
       name={profile.name}
-      intro={intro}
+      intro={{ roles: [...hero.roles], headline: [...hero.headline], description: hero.description }}
       work={selectedWork}
-      commitLog={commitLog}
-      socialLinks={socialLinks}
+      commitLog={{ ...commitLogLabels, messages: [...hero.commitMessages] }}
+      socialLinks={socialLinksFor(profile)}
     >
       <MotionProvider>
         <About />
         <Skills />
-        <Projects projects={projectsWithScreenshots} />
+        <Projects />
         <Services />
         <Cv />
         <Contact />

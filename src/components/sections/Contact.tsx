@@ -1,9 +1,10 @@
-import { profile } from "@/content/hero";
+import { getProfile } from "@/lib/content";
 import ContactForm from "./ContactForm";
 import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
-export default function Contact() {
+export default async function Contact() {
+  const profile = await getProfile();
   const channels = [
     { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
     { label: "LinkedIn", value: "muhammad-hashir", href: profile.linkedin },

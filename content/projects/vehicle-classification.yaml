@@ -1,0 +1,13 @@
+title: AI Vehicle Classification
+label: Machine learning
+summary: >-
+  A machine-learning model that classifies vehicle types from images, with a
+  clean training and inference pipeline.
+categories:
+  - AI
+stack:
+  - Python
+  - Machine Learning
+  - Image Processing
+featured: false
+order: 4
