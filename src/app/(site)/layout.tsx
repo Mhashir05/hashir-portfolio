@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import RevealObserver from "@/components/RevealObserver";
 import SmoothScroll from "@/components/SmoothScroll";
 

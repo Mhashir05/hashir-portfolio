@@ -30,6 +30,28 @@ const sharedHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+const adminContentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https://avatars.githubusercontent.com https://raw.githubusercontent.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  `connect-src 'self' https://api.github.com https://raw.githubusercontent.com${isDev ? " ws: wss:" : ""}`,
+  "frame-src 'self'",
+  "media-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://github.com",
+  "frame-ancestors 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const adminHeaders = [
+  { key: "Content-Security-Policy", value: adminContentSecurityPolicy },
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
+  { key: "Cache-Control", value: "no-store" },
+];
+
 const embeddableDocuments = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy("'self'") },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -58,6 +80,9 @@ const nextConfig: NextConfig = {
       },
       { source: "/resume.pdf", headers: embeddableDocuments },
       { source: "/certificates/:file+", headers: embeddableDocuments },
+      { source: "/keystatic", headers: adminHeaders },
+      { source: "/keystatic/:path*", headers: adminHeaders },
+      { source: "/api/keystatic/:path*", headers: adminHeaders },
     ];
   },
 };

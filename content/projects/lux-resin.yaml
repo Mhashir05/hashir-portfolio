@@ -18,9 +18,7 @@ stack:
   - AWS EC2
   - NGINX
   - GitHub Actions
-screenshot: null
 liveUrl: https://lux-resin-impression.vercel.app
-githubUrl: null
 status: In development
 featured: true
 order: 1

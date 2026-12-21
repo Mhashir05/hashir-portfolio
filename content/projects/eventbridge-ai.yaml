@@ -13,9 +13,6 @@ stack:
   - MySQL
   - Qdrant
   - LangChain
-screenshot: null
 liveUrl: https://eventbridgeai.com
-githubUrl: null
-status: ''
 featured: false
 order: 3
