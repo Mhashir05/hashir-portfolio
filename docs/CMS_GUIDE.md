@@ -10,6 +10,10 @@ ab `content/` folder ki YAML files mein hai. Keystatic in files ko edit karne ka
 
 Public site static rehti hai: content sirf build ke waqt padha jaata hai.
 
+**Status (2026-12-21):** GitHub App ban chuki hai (sirf `hashir-portfolio` repo pe installed), chaaron env vars
+Vercel Production mein hain, aur live `/keystatic` pe GitHub login kaam karta hai. Section 1 aur 2 sirf tab
+dobara karne hain jab app nayi banani ho (jaise naya repo ya naya account).
+
 ---
 
 ## 1. Keystatic GitHub App banana (sirf ek baar)
@@ -24,10 +28,17 @@ commit karne deti hai.
    ```
 
    Is se local dev bhi GitHub mode mein chalega, sirf setup ke liye.
-2. Terminal mein `npm run dev` chalayein.
-3. Browser mein **`http://127.0.0.1:3000/keystatic`** kholein (`localhost` nahi, `127.0.0.1` likhein; Keystatic
-   setup isi address ke saath kaam karta hai).
-4. **Keystatic Setup** page khulega. Wahan:
+2. Terminal mein dev server **`127.0.0.1` hostname ke saath** chalayein (sirf `npm run dev` se kaam nahi chalega):
+
+   ```
+   npx next dev -H 127.0.0.1 -p 3000
+   ```
+
+   Wajah: GitHub mode mein Keystatic `localhost` ko khud `127.0.0.1` pe bhej deta hai, aur Next.js 16 ka dev server
+   sirf usi hostname ko apni dev files (JS, hot reload) deta hai jis pe woh start hua ho. `npm run dev` `localhost`
+   pe start hota hai, to `127.0.0.1` wala page khali (white) rehta hai.
+3. Browser mein **`http://127.0.0.1:3000/keystatic/setup`** kholein (`localhost` nahi, `127.0.0.1` likhein).
+4. **Keystatic Setup** page khulega (lamba page hai, neeche scroll karein). Wahan:
    - **Deployed App URL:** `https://hashir-portfolio-pink.vercel.app` likhein (is se live callback URL khud add
      ho jata hai).
    - **GitHub organization (if any):** khali chhorein (app aapke personal account mein banegi).
@@ -43,12 +54,16 @@ commit karne deti hai.
 
    Yeh secrets hain. Inhe kabhi commit na karein (`.env*` pehle se `.gitignore` mein hai), aur chat ya screenshot
    mein share na karein.
-8. Setup ho gaya. `.env.local` se `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` wali line hata dein, taake local dev phir
-   se local mode mein chale.
+8. Setup ho gaya. `.env.local` se `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` wali line hata dein, dev server band karein
+   aur aam `npm run dev` se chalayein, taake local dev phir se local mode mein chale (local edits GitHub pe commit
+   na hon).
 
 ## 2. Vercel env vars aur callback URL
 
 1. Vercel → project **hashir-portfolio** → **Settings** → **Environment Variables**.
+   (CLI se bhi ho sakta hai: `npx vercel login`, `npx vercel link --project hashir-portfolio`, phir har naam ke
+   liye `npx vercel env add <NAME> production`. `vercel link` `.env.local` mein `VERCEL_OIDC_TOKEN` likh deta hai;
+   woh bhi secret hai aur git-ignored hai.)
 2. Yeh 4 naam add karein. Values `.env` file se copy karein. Environment: **Production**.
    - `KEYSTATIC_GITHUB_CLIENT_ID`
    - `KEYSTATIC_GITHUB_CLIENT_SECRET`

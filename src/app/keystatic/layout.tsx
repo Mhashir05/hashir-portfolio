@@ -44,6 +44,9 @@ export default function KeystaticLayout() {
 
   return (
     <html lang="en">
+      <head>
+        <style>{"html body { overflow: auto; }"}</style>
+      </head>
       <body>{missing.length > 0 ? <NotConfigured missing={missing} /> : <KeystaticApp />}</body>
     </html>
   );
