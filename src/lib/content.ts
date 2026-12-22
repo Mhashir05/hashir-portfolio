@@ -32,11 +32,14 @@ export const getProfile = cache(async (): Promise<Profile> => {
   return {
     name: { first: profile.firstName, last: profile.lastName },
     wordmark: profile.wordmark,
+    title: profile.title,
     location: profile.location,
+    phone: profile.phone,
     email: profile.email,
     linkedin: profile.linkedin,
     github: profile.github,
     resume: cv.resume,
+    resumeDownloadName: cv.downloadName,
   };
 });
 
@@ -51,12 +54,16 @@ export const getProjects = cache(async (): Promise<Project[]> =>
     slug,
     label: entry.label,
     title: entry.title,
+    year: entry.year || undefined,
+    role: entry.role || undefined,
     summary: entry.summary,
+    highlights: [...entry.highlights],
     stack: [...entry.stack],
     categories: [...entry.categories] as ProjectCategory[],
     screenshot: entry.screenshot ?? undefined,
     liveUrl: entry.liveUrl ?? undefined,
-    githubUrl: entry.githubUrl ?? undefined,
+    githubUrl: entry.privateRepo ? undefined : (entry.githubUrl ?? undefined),
+    privateRepo: entry.privateRepo,
     status: entry.status || undefined,
   })),
 );
@@ -81,6 +88,14 @@ const getTimeline = async (collection: "experience" | "education", style: "month
 export const getExperience = cache(() => getTimeline("experience", "month"));
 
 export const getEducation = cache(() => getTimeline("education", "year"));
+
+export const getTraining = cache(async (): Promise<TimelineEntry[]> =>
+  (await reader.singletons.cv.readOrThrow()).training.map((item) => ({
+    title: item.title,
+    place: item.provider,
+    points: item.detail ? [item.detail] : [],
+  })),
+);
 
 export const getCertificates = cache(async (): Promise<Certificate[]> =>
   byOrder(await reader.collections.certificates.all()).map(({ slug, entry }) => ({

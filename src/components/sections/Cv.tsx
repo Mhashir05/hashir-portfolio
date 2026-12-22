@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InkButton } from "@/components/ui/elias-author-hero";
-import { getEducation, getExperience, getProfile } from "@/lib/content";
+import { getEducation, getExperience, getProfile, getTraining } from "@/lib/content";
 import type { TimelineEntry } from "@/lib/content-types";
 import PdfPreview from "./PdfPreview";
 import { Written } from "./reveal";
@@ -14,8 +14,8 @@ function Timeline({ title, entries }: { title: string; entries: TimelineEntry[] 
       </Written>
       <ol>
         {entries.map((entry, index) => (
-          <Written key={`${entry.title}-${entry.period}`} as="li" delay={0.06 * index} className="ea-timeline-item">
-            <span className="ea-timeline-period">{entry.period}</span>
+          <Written key={`${entry.title}-${entry.period ?? entry.place}`} as="li" delay={0.06 * index} className="ea-timeline-item">
+            {entry.period && <span className="ea-timeline-period">{entry.period}</span>}
             <div>
               <h3 className="ea-timeline-role">{entry.title}</h3>
               <p className="ea-timeline-place">
@@ -38,7 +38,12 @@ function Timeline({ title, entries }: { title: string; entries: TimelineEntry[] 
 }
 
 export default async function Cv() {
-  const [profile, experience, education] = await Promise.all([getProfile(), getExperience(), getEducation()]);
+  const [profile, experience, education, training] = await Promise.all([
+    getProfile(),
+    getExperience(),
+    getEducation(),
+    getTraining(),
+  ]);
 
   return (
     <section id="cv" aria-labelledby="cv-title" className="ea-section">
@@ -49,6 +54,7 @@ export default async function Cv() {
           <div className="ea-cv-timelines">
             <Timeline title="Experience" entries={experience} />
             <Timeline title="Education" entries={education} />
+            {training.length > 0 && <Timeline title="Training" entries={training} />}
           </div>
 
           <Written className="ea-cv-preview">
@@ -61,7 +67,7 @@ export default async function Cv() {
                 actions={
                   <>
                     <InkButton label="Open" href={profile.resume} icon="up-right" external />
-                    <a href={profile.resume} download className="ea-text-link">
+                    <a href={profile.resume} download={profile.resumeDownloadName} className="ea-text-link">
                       Download
                     </a>
                   </>
@@ -69,7 +75,7 @@ export default async function Cv() {
               />
             </div>
             <div className="ea-cv-actions">
-              <InkButton label="Download CV" href={profile.resume} download className="ea-cv-download" />
+              <InkButton label="Download CV" href={profile.resume} download={profile.resumeDownloadName} className="ea-cv-download" />
               <Link href="/certificates" className="ea-text-link">
                 View certificates
               </Link>

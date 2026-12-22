@@ -1,0 +1,31 @@
+title: Task Flow
+label: Collaborative task board
+year: '2026'
+summary: >-
+  Multi-user Kanban board with shared boards, invite codes, comments and email
+  authentication.
+highlights:
+  - >-
+    Chose Firebase (BaaS) over a custom backend to get real-time multi-user sync
+    without managing server infrastructure.
+  - >-
+    Designed RBAC (Owner, Admin, Member) with an approval workflow for status
+    changes, enforced server-side through Firestore security rules so
+    permissions cannot be bypassed from the client.
+  - >-
+    Wrote a Firebase Admin SDK seeding script that creates an isolated test
+    environment of 10 users and 25 tasks, for permission testing without
+    affecting real accounts.
+categories:
+  - Web
+stack:
+  - React
+  - Redux
+  - Firebase Auth
+  - Firestore
+  - GSAP
+screenshot: /projects/task-flow/screenshot.webp
+liveUrl: https://task-flow-eta-lime.vercel.app
+githubUrl: https://github.com/Mhashir05/task-flow
+featured: false
+order: 3

@@ -60,7 +60,17 @@ export default config({
         firstName: text("First name", 30),
         lastName: text("Last name", 30),
         wordmark: text("Wordmark (navbar logo)", 20),
+        title: text("Professional title", 60, { description: "Used in the browser tab title and search results." }),
         location: text("Location", 60),
+        phone: fields.text({
+          label: "Phone",
+          description: "Shown in the contact section with a call link. International format, for example +92 320 1234567.",
+          validation: {
+            isRequired: true,
+            length: { min: 7, max: 24 },
+            pattern: { regex: /^\+[0-9][0-9 ]{6,22}$/, message: "Start with + and use only digits and spaces." },
+          },
+        }),
         email: fields.text({
           label: "Email",
           validation: {
@@ -103,6 +113,18 @@ export default config({
             validation: { length: { min: 1, max: 6 } },
           },
         ),
+        languages: fields.array(
+          fields.object({
+            name: text("Language", 30),
+            level: text("Level", 20, { description: "For example Native, Fluent or A1." }),
+          }),
+          {
+            label: "Languages",
+            itemLabel: (props) =>
+              props.fields.name.value ? `${props.fields.name.value} (${props.fields.level.value})` : "Language",
+            validation: { length: { min: 0, max: 6 } },
+          },
+        ),
       },
     }),
     skills: singleton({
@@ -135,6 +157,28 @@ export default config({
           publicPath: "/",
           validation: { isRequired: true },
         }),
+        downloadName: fields.text({
+          label: "Download file name",
+          description: "The name the PDF gets when a visitor downloads it.",
+          validation: {
+            isRequired: true,
+            length: { min: 5, max: 60 },
+            pattern: { regex: /^[A-Za-z0-9_.-]+\.pdf$/, message: "Letters, numbers, _ . - only, ending in .pdf." },
+          },
+        }),
+        training: fields.array(
+          fields.object({
+            title: text("Course", 60),
+            provider: text("Provider", 60),
+            detail: optionalText("Detail", 160, "Optional one-line description."),
+          }),
+          {
+            label: "Training",
+            description: "Shown under Education in the CV section.",
+            itemLabel: (props) => props.fields.title.value || "Training",
+            validation: { length: { min: 0, max: 8 } },
+          },
+        ),
       },
     }),
   },
@@ -150,8 +194,11 @@ export default config({
           name: { label: "Title", validation: { isRequired: true, length: { min: 1, max: 40 } } },
           slug: { label: "Slug", description: "Used in the screenshot path. Lowercase words with dashes." },
         }),
-        label: text("Label", 32, { description: "Small line above the title, for example Featured project." }),
+        label: text("Label", 32, { description: "Small line above the title, for example E-commerce platform." }),
+        year: optionalText("Year", 20, "For example 2026 or 2025 – 2026."),
+        role: optionalText("My role", 60, "Optional. Use it for team projects, for example SQA, research and documentation."),
         summary: text("Summary", 280, { multiline: true }),
+        highlights: textList("Highlights", "Highlight", 320, { min: 0, max: 6 }, "Bullet points shown under the summary."),
         categories: fields.multiselect({
           label: "Categories",
           description: "Filters this project appears under. All always includes every project.",
@@ -169,7 +216,11 @@ export default config({
           publicPath: "/projects/",
         }),
         liveUrl: fields.url({ label: "Live URL" }),
-        githubUrl: fields.url({ label: "GitHub URL" }),
+        githubUrl: fields.url({ label: "GitHub URL", description: "Only for public repositories." }),
+        privateRepo: fields.checkbox({
+          label: "Private repository",
+          description: "Shows a Private repository note instead of a GitHub button.",
+        }),
         status: optionalText("Status", 30, "Optional badge, for example In development."),
         featured: fields.checkbox({ label: "Featured", description: "Marks the main project." }),
         order,

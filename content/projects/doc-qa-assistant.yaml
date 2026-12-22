@@ -1,0 +1,37 @@
+title: Doc Q&A Assistant
+label: RAG-based document assistant
+year: '2026'
+summary: >-
+  Document Q&A assistant that answers questions from uploaded PDFs with source
+  citations, available through a Streamlit web interface and a CLI.
+highlights:
+  - >-
+    Built the RAG pipeline without orchestration frameworks such as LangChain,
+    using custom overlapping chunking, Gemini embeddings, ChromaDB vector search
+    and grounded generation to keep every stage transparent and tunable, with
+    automatic fallback across Gemini models for availability.
+  - >-
+    Implemented RBAC (Admin, Employee) with per-user data isolation enforced in
+    the backend and admin approval before documents are indexed; passwords
+    hashed with PBKDF2-SHA256 using the Python standard library to minimise
+    third-party dependencies.
+  - >-
+    Added security checks to validate uploaded files, detect sensitive
+    information, and remove HTML, links and images from AI-generated responses.
+  - >-
+    Verified with 412 offline unit tests and an evaluation suite for answer
+    quality, run on every push through GitHub Actions CI; developed through an
+    agent-assisted workflow with every change reviewed before merging.
+categories:
+  - AI
+stack:
+  - Python
+  - Google Gemini API
+  - ChromaDB
+  - Streamlit
+  - SQLite
+  - pypdf
+  - GitHub Actions
+privateRepo: true
+featured: true
+order: 1

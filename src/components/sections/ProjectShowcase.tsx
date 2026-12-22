@@ -448,12 +448,25 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
               <p className="ea-project-meta">
                 <span className="ea-mono-index">{pad(projects.indexOf(project) + 1)}</span>
                 <span>{project.label}</span>
+                {project.year && <span className="ea-project-year">{project.year}</span>}
                 {project.status && <span className="ea-project-status">{project.status}</span>}
               </p>
               <h3 id={`project-${project.slug}`} className="ea-project-title">
                 {project.title}
               </h3>
+              {project.role && (
+                <p className="ea-project-role">
+                  <span>My role</span> {project.role}
+                </p>
+              )}
               <p className="ea-project-summary">{project.summary}</p>
+              {project.highlights.length > 0 && (
+                <ul className="ea-project-highlights">
+                  {project.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div className="ea-showcase-side">
               <ul className="ea-chip-list" aria-label={`${project.title} stack`}>
@@ -463,12 +476,13 @@ export default function ProjectShowcase({ projects, owner }: ProjectShowcaseProp
                   </li>
                 ))}
               </ul>
-              {(project.liveUrl || project.githubUrl) && (
+              {(project.liveUrl || project.githubUrl || project.privateRepo) && (
                 <div className="ea-project-links">
                   {project.liveUrl && <InkButton label="Live site" href={project.liveUrl} icon="up-right" external />}
                   {project.githubUrl && (
                     <InkButton label="GitHub" href={project.githubUrl} icon="up-right" external />
                   )}
+                  {project.privateRepo && <p className="ea-project-private">Private repository</p>}
                 </div>
               )}
             </div>

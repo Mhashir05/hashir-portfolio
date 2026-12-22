@@ -3,7 +3,7 @@ import { Written } from "./reveal";
 import SectionHeading from "./SectionHeading";
 
 export default async function About() {
-  const { title: aboutTitle, paragraphs: aboutParagraphs, focusAreas } = await getAbout();
+  const { title: aboutTitle, paragraphs: aboutParagraphs, focusAreas, languages } = await getAbout();
 
   return (
     <section id="about" aria-labelledby="about-title" className="ea-section">
@@ -17,6 +17,12 @@ export default async function About() {
                 {paragraph}
               </Written>
             ))}
+            {languages.length > 0 && (
+              <Written as="p" delay={0.1 + aboutParagraphs.length * 0.1} className="ea-about-languages">
+                <span className="ea-about-languages-label">Languages</span>
+                <span>{languages.map((language) => `${language.name} (${language.level})`).join(" · ")}</span>
+              </Written>
+            )}
           </div>
 
           <ol className="ea-focus-grid">
