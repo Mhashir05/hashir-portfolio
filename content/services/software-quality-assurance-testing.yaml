@@ -3,8 +3,6 @@ description: >-
   Manual and automated testing so a release ships with confidence and fewer
   regressions.
 tags:
-  - Selenium
   - Test cases
-  - JIRA
   - Bug reports
 order: 3
