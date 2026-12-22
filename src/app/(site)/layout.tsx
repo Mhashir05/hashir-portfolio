@@ -3,6 +3,7 @@ import { Figtree, IBM_Plex_Mono, Inter } from "next/font/google";
 import "../globals.css";
 import RevealObserver from "@/components/RevealObserver";
 import SmoothScroll from "@/components/SmoothScroll";
+import { getProfile } from "@/lib/content";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -22,11 +23,15 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Muhammad Hashir — Cloud Native Full-Stack Developer",
-  description:
-    "Portfolio of Muhammad Hashir — Cloud Native Full-Stack Developer based in Karachi. Full-stack, cloud & DevOps, and AI integration.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  const name = `${profile.name.first} ${profile.name.last}`;
+
+  return {
+    title: `${name} — ${profile.title}`,
+    description: `Portfolio of ${name}, ${profile.title}, based in ${profile.location}.`,
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#f6f4f0",

@@ -1,12 +1,12 @@
 # Muhammad Hashir — Portfolio · Project Blueprint
 
 > Single source of truth for this project. Keep THIS file in Project knowledge so every chat can reference it.
-> Last updated: 2026-12-15 night (v3 — FULL REDESIGN on the "Elias" editorial template; liquid-glass v2 is SUPERSEDED)
+> Last updated: 2026-12-22 (content from the December 2026 CV; v3 on the "Elias" editorial template; liquid-glass v2 is SUPERSEDED)
 
 ---
 
 ## 1. Overview
-- **Owner:** Muhammad Hashir — Cloud Native Full-Stack Developer, Karachi, Pakistan
+- **Owner:** Muhammad Hashir — Full-Stack Developer | Cloud & DevOps, Karachi, Pakistan
 - **Goal:** Premium portfolio that looks like a real developer + UI/UX designer built it. Fully mobile responsive.
 - **Stack:** Next.js (App Router) + TypeScript + Tailwind CSS v4 + `motion` (motion/react, the new name of Framer Motion) + Lenis + lucide-react
 - **Current phase:** v3 LIVE — `redesign-v3` merged into `main` on 2026-12-17 (v2 backed up as tag `v2-liquid-glass`); portrait, screenshots and final copy approval from Hashir pending.
@@ -14,15 +14,15 @@
 
 ## 2. Links / Contact (from CV)
 - Email: hashirn77@gmail.com
-- Phone: +92 320 928 8500
+- Phone: +92 320 9288500 (shown in the contact section with a tel: link, Hashir's decision 2026-12-22)
 - GitHub: github.com/Mhashir05
 - LinkedIn: linkedin.com/in/muhammad-hashir-9b7a162a5
 - Location: Karachi, Pakistan
-- Repo: github.com/Mhashir05/hashir-portfolio · Live (v2): hashir-portfolio-pink.vercel.app
+- Repo: github.com/Mhashir05/hashir-portfolio · Live: hashir-portfolio-pink.vercel.app
 
 ## 3. System architecture (LOCKED 2026-12-15)
 - **Structure:** exactly as the template, extended with Hashir's sections
-- **Data:** static (TypeScript content files, e.g. `content/projects.ts`, `content/skills.ts`) — no database
+- **Data:** static YAML in `content/`, edited with Keystatic (`/keystatic`) and read at build time — no database (see `docs/CMS_GUIDE.md`)
 - **Deployment:** Vercel (push to GitHub → auto deploy)
 
 ```
@@ -95,39 +95,46 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - Services section is KEPT — 4 services (carried from v2): Full-Stack Web Development · Cloud & DevOps Deployment · Software QA & Testing · AI Integration & Automation
 
 ## 7. Content — Projects
-- **Lux Resin — E-Commerce Catalogue Platform** *(featured)* — Next.js 14, TypeScript, Tailwind, PostgreSQL, Prisma, Next-Auth, Docker, AWS EC2, NGINX, GitHub Actions. Live: lux-resin-impression.vercel.app *(under development)*. Category: Web / Cloud.
-- **NIT-MMF Landing Page — National Investment Trust** — Next.js, Tailwind, Vercel. Conversion-focused single-page marketing site. Category: Web.
-- **EventBridge AI — Final Year Project** — Laravel, PHP, Python, Django, MySQL, Qdrant, LangChain. AI event discovery/recommendation for Karachi communities. Live: eventbridgeai.com. Category: AI.
-- **AI Vehicle Classification System** — Python, Machine Learning, image processing. Category: AI.
-- (Open question: add PixelKit / RAG assistant to the laptop carousel?)
+Source: December 2026 CV (CV order, stacks and bullets). Link rule: live URL renders the real app → Live + GitHub (if public); live URL fails → GitHub only; neither → no buttons. Links checked in a browser on 2026-12-22.
+1. **Doc Q&A Assistant** — RAG-based document assistant (2026). Python, Google Gemini API, ChromaDB, Streamlit, SQLite, pypdf, GitHub Actions. Category: AI. Private repository (note instead of buttons).
+2. **Lux Resin** — E-commerce platform (2026). Next.js, TypeScript, PostgreSQL, Prisma, NextAuth, Docker, AWS EC2, NGINX, GitHub Actions. Category: Web + Cloud/DevOps. GitHub only: lux-resin-impression.vercel.app returned a server error (500) on 2026-12-22.
+3. **Task Flow** — Collaborative task board (2026). React, Redux, Firebase Auth, Firestore, GSAP. Category: Web. Live + GitHub + screenshot.
+4. **PixelKit** — Browser-based image toolkit (2026). HTML, CSS, JavaScript, Cloudflare Workers AI (FLUX). Category: Web + AI. Live + GitHub + screenshot.
+5. **EventBridge AI** — Final year project, team of 3 (2025 – 2026). Laravel, Django, MySQL, Qdrant, LangChain, OpenAI embeddings, NGINX. Category: AI. Hashir's role: SQA, research and documentation (143-case manual test suite, 22 modules, technical report). No links: eventbridgeai.com shows a "Coming Soon" page (503) and there is no repo in Hashir's account.
+- Removed 2026-12-22: NIT-MMF Landing Page, AI Vehicle Classification.
 
 ## 8. Content — Experience & Education
-**Experience**
-- Bank Alfalah — Technology Audit Intern (Aug-Oct 2025), Karachi. IT systems/controls review, access reviews, audit reports, cybersecurity risk & IT governance exposure.
-- Code Alpha — Web Development Intern (Aug-Nov 2024), Remote. Age Calculator web app; component structuring, cross-browser testing, responsive UI.
+**Experience** (newest first, CV bullets)
+- Symmetry Group Limited — Web Development Intern (Sep 2026 – Present), Karachi, Pakistan. Task Flow and PixelKit with senior code reviews; RAG document Q&A assistant as a technical assessment; PHP for a product-listing module.
+- Creactive Junction — Front-end Development Intern (Aug – Sep 2026), Hybrid. Responsive front-end and web templates for KPT, NICL and NIT Money Market Fund.
+- Bank Alfalah — Technology Audit Intern (Aug – Oct 2025), Karachi. IT systems and internal controls review; user access reviews and audit reports.
+- Code Alpha experience removed 2026-12-22 (its certificate stays on `/certificates`).
 
 **Education**
-- SSUET — BS Software Engineering (2022-2026)
-- Govt Degree College, SRE Majeed — Pre-Engineering, Grade A (2020-2022)
+- SSUET — BS Software Engineering (2022 – 2026), Karachi
+- Govt Degree College, SRE Majeed — Intermediate (Pre-Engineering), Grade A (2020 – 2022), Karachi
 
-**Certifications:** Cloud Computing (NED UET — PITP) · Web Development (Saylani — SMIT) · Office Automation (Aptech) — displayed on the separate `/certificates` page
-- `/certificates` currently shows 3 PDFs (Bank Alfalah internship, Code Alpha internship, NED cloud cert). Saylani + Aptech PDFs are MISSING from `public/certificates/`.
-- Resume lives at `public/resume.pdf` (not in `public/certificates/`).
+**Training** (Keystatic CV → Training, shown under Education): Cloud Computing — NED UET (PITP): Docker and Kubernetes fundamentals (KodeKloud labs), OpenStack and LocalStack via DevStack on Linux VMs · Web Development — Saylani Mass IT Training (SMIT) · Office Automation — Aptech
 
-## 9. Content — Skills (grouped)
-- **Frontend:** React, Next.js, TypeScript, HTML5, CSS3, JavaScript, Tailwind CSS, Bootstrap, Responsive Design
-- **Backend / DB:** Node.js, Prisma, PostgreSQL, MySQL, Firebase, MongoDB, SQL Server, REST APIs
-- **Cloud / DevOps:** Docker, Kubernetes (basics), OpenStack, AWS (EC2), NGINX, CI/CD (GitHub Actions), Linux, VM Deployment
-- **Testing / SQA:** Manual Testing, Selenium, JIRA, Test Case Writing, Unit Testing, Bug Reporting
-- **AI / Python:** Python, LangChain, Qdrant (Vector DB), Embeddings, Django (basic)
-- **Cybersecurity:** Ethical Hacking (fundamentals), IT Governance, IT Risk Assessment, E-Audit, Audit Documentation
-- **Languages:** JavaScript, TypeScript, Python, Java, PHP, HTML, CSS
-- **Tools:** Git, GitHub, VS Code, MS Office
+**Languages** (About section): Urdu (Native) · English (Fluent) · German (A1)
+
+**Certificates page:** 3 PDFs (NED cloud, Bank Alfalah internship, Code Alpha internship). Saylani + Aptech PDFs are still MISSING.
+- Resume: `public/resume.pdf` = the December 2026 CV, downloaded as `Muhammad_Hashir_CV.pdf`.
+
+## 9. Content — Skills (grouped, exactly as the CV)
+- **Languages:** JavaScript, TypeScript, Python, PHP, SQL
+- **Frontend:** React.js, Redux, Next.js, HTML5, CSS3, Tailwind CSS, GSAP, responsive design
+- **Backend & data:** Node.js, Express, REST APIs, Streamlit, Prisma, PostgreSQL, MySQL, SQLite, Firebase, PHP (basics)
+- **AI / LLM:** Google Gemini API, ChromaDB, Qdrant (team project), embeddings, vector search, Cloudflare Workers AI, Claude Code
+- **Cloud & DevOps:** Docker, Linux, AWS EC2, NGINX, GitHub Actions (CI/CD), Vercel, Cloudflare Workers, Kubernetes (basics), OpenStack / DevStack (lab), Prometheus, Grafana
+- **Quality & security:** Unit testing, manual testing, test case design, bug reporting, IT audit, IT risk assessment
+- **Tools:** Git, GitHub, VS Code, Resend APIs, Cloudflare, Neon, Supabase, Firebase, Meta APIs
+- The CV's "Core concepts" section is intentionally NOT shown.
 
 ## 10. Pending from Hashir
 - [ ] Cut-out portrait photo (≈1072×1336, waist crop; a normal photo is fine, background can be removed)
-- [ ] Project screenshots, 16:10 (e.g. 1440×900), one per carousel project + final project list
-- [ ] Hero text: 3-line headline + 1–2 line description → Keystatic **Hero** (`content/hero.yaml`) (draft written 2026-12-17: "I build web apps / and ship them / to the cloud." + "Software Engineering graduate from Karachi, working across full-stack development and cloud/DevOps." — awaiting Hashir's approval)
+- [ ] Project screenshots for Doc Q&A Assistant, Lux Resin and EventBridge AI (Task Flow and PixelKit captured 2026-12-22)
+- [ ] Hero text: 3-line headline + 1–2 line description → Keystatic **Hero** (`content/hero.yaml`) (headline "I build web apps / and ship them / to the cloud."; description updated from the CV on 2026-12-22)
 - [ ] 4 personal commit messages → Keystatic **Hero** → Commit log messages
 - [ ] Project screenshots: upload in Keystatic **Projects** → Screenshot (saved as `public/projects/<slug>/screenshot.<ext>`)
 - [ ] Saylani + Aptech certificate PDFs
@@ -177,5 +184,6 @@ About · Skills  |  HASHIR  |  Projects · Services     [CONTACT]
 - [ ] Hero animation rewrite (splash mask, letter-by-letter name, motion springs into CSS) POSTPONED (Hashir, 2026-12-18): first measure the live site on PageSpeed Insights. Remaining cost on `/` is the hero's first layout during HTML parse, the hydration of the motion-heavy hero and the intro animations
 - [x] 2026-12-21: CMS with Keystatic on branch `feat/cms` (Hashir's decision): all content moved from `src/content/*.ts` into `content/*.yaml` (singletons profile, hero, about, skills, cv; collections projects, services, experience, education, certificates) with required fields, length limits and URL validation; read at build time by a server-only reader (`src/lib/content.ts`), so `/` and `/certificates` stay static and the public JS is unchanged (no Keystatic code in public chunks). Admin at `/keystatic` (own root layout; public routes in the `(site)` group): local mode in dev, GitHub mode in production committing to `main`; shows a "not configured" page when env vars are missing. noindex (meta, X-Robots-Tag, robots.txt). Wider CSP only on `/keystatic` and `/api/keystatic` (api.github.com, raw/avatars.githubusercontent.com, Google Fonts for the admin UI, form-action github.com). Render identical to `main` at 375/1440. Merged into `main`
 - [x] 2026-12-21: Keystatic GitHub mode live: GitHub App created by Hashir and installed only on `Mhashir05/hashir-portfolio`; production callback URL confirmed; the 4 env vars (names in `docs/CMS_GUIDE.md`) added to Vercel Production via the CLI without printing values; production redeployed; Hashir logged in at `/keystatic` and the dashboard opened. Local dev back in local mode. Setup notes: the one-time setup needs `npx next dev -H 127.0.0.1` (Next 16 dev only serves its own hostname, and Keystatic moves `localhost` to `127.0.0.1`); Keystatic sets `body { overflow: hidden }` globally, so `/keystatic` now allows body scrolling for long pages like setup (the dashboard keeps its own scroll panes). Note: branch protection that requires PRs on `main` would block Keystatic commits
+- [x] 2026-12-22: Content updated from the December 2026 CV on branch `content/cv-update`: profile title "Full-Stack Developer | Cloud & DevOps" (also the browser title) and phone in the contact section; first-person hero description and About text from the CV, plus a Languages line; experience Symmetry Group, Creactive Junction, Bank Alfalah (Code Alpha removed); education + Training list; 5 projects in CV order with year, role, highlights and a private-repository note (NIT-MMF and Vehicle Classification removed); Task Flow and PixelKit screenshots; skills = the CV's 7 groups; new resume at `/resume.pdf` (downloads as `Muhammad_Hashir_CV.pdf`). New Keystatic fields: profile title/phone, About languages, project year/role/highlights/privateRepo, CV download name/training. Services unchanged. Merged into `main`
 - [ ] Hashir: confirm `RESEND_API_KEY` in Vercel env vars, test the live contact form once, check the Vercel deploy
 - [ ] NEXT: Hashir's assets (portrait, screenshots, final hero text, commit messages) → final template-comment cleanup

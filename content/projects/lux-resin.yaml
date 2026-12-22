@@ -1,24 +1,34 @@
 title: Lux Resin
-label: Featured project
+label: E-commerce platform
+year: '2026'
 summary: >-
-  A full end-to-end e-commerce catalogue with authentication, product management
-  and a polished storefront, containerized with Docker and shipped to AWS EC2
-  behind NGINX with GitHub Actions CI/CD.
+  E-commerce platform for a resin and jewellery business, featuring an online
+  storefront, checkout and an admin dashboard for managing products and orders.
+highlights:
+  - >-
+    Chose cash on delivery and WhatsApp ordering as the primary conversion path
+    to match how local customers buy, with Safepay gateway integration for
+    online payments.
+  - >-
+    Built a type-safe data layer with Prisma and PostgreSQL, and secured admin
+    routes with Next.js middleware.
+  - >-
+    Containerised with Docker and configured for AWS EC2 behind an NGINX reverse
+    proxy, with a GitHub Actions CI/CD pipeline, keeping the app portable across
+    hosting environments.
 categories:
   - Web
   - Cloud/DevOps
 stack:
-  - Next.js 14
+  - Next.js
   - TypeScript
-  - Tailwind
   - PostgreSQL
   - Prisma
-  - Next-Auth
+  - NextAuth
   - Docker
   - AWS EC2
   - NGINX
   - GitHub Actions
-liveUrl: https://lux-resin-impression.vercel.app
-status: In development
-featured: true
-order: 1
+githubUrl: https://github.com/Mhashir05/lux-resin-impression
+featured: false
+order: 2

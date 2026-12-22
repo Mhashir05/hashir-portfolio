@@ -251,7 +251,7 @@ type InkButtonProps = {
   label: string
   icon?: 'right' | 'up-right' | 'down'
   href?: string
-  download?: boolean
+  download?: boolean | string
   external?: boolean
   type?: 'button' | 'submit'
   disabled?: boolean

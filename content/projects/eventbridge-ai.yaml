@@ -1,18 +1,27 @@
 title: EventBridge AI
-label: Final year project
+label: Final year project (team of 3)
+year: 2025 – 2026
+role: SQA, research and documentation
 summary: >-
-  AI-powered event discovery and recommendations for Karachi communities, with
-  semantic search over a vector database.
+  Platform that aggregates Karachi's tech community events, with semantic search
+  and personalised recommendations.
+highlights:
+  - >-
+    Team architecture: OpenAI embeddings stored in a Qdrant vector database,
+    orchestrated with LangChain, to match events by meaning rather than
+    keywords.
+  - >-
+    Role: SQA, research and documentation. Contributed to a 143-case manual test
+    suite covering 22 modules, and authored the technical report.
 categories:
   - AI
 stack:
   - Laravel
-  - PHP
-  - Python
   - Django
   - MySQL
   - Qdrant
   - LangChain
-liveUrl: https://eventbridgeai.com
+  - OpenAI embeddings
+  - NGINX
 featured: false
-order: 3
+order: 5

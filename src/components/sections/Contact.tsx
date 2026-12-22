@@ -7,6 +7,7 @@ export default async function Contact() {
   const profile = await getProfile();
   const channels = [
     { label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+    { label: "Phone", value: profile.phone, href: `tel:${profile.phone.replace(/\s+/g, "")}` },
     { label: "LinkedIn", value: "muhammad-hashir", href: profile.linkedin },
     { label: "GitHub", value: "Mhashir05", href: profile.github },
   ];
@@ -28,8 +29,8 @@ export default async function Contact() {
                   <span className="ea-channel-label">{channel.label}</span>
                   <a
                     href={channel.href}
-                    target={channel.href.startsWith("mailto:") ? undefined : "_blank"}
-                    rel={channel.href.startsWith("mailto:") ? undefined : "noreferrer"}
+                    target={channel.href.startsWith("http") ? "_blank" : undefined}
+                    rel={channel.href.startsWith("http") ? "noreferrer" : undefined}
                     className="ea-link ea-channel-value"
                   >
                     {channel.value}

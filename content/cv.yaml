@@ -1,1 +1,12 @@
 resume: /resume.pdf
+downloadName: Muhammad_Hashir_CV.pdf
+training:
+  - title: Cloud Computing
+    provider: NED UET (PITP)
+    detail: >-
+      Docker and Kubernetes fundamentals (KodeKloud labs), OpenStack and
+      LocalStack via DevStack on Linux VMs
+  - title: Web Development
+    provider: Saylani Mass IT Training (SMIT)
+  - title: Office Automation
+    provider: Aptech

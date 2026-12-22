@@ -1,19 +1,30 @@
 title: I ship the whole stack.
 paragraphs:
   - >-
-    I'm a Software Engineering graduate from Karachi. I build and deploy
-    end-to-end applications: Next.js and TypeScript on the front, Node.js and
-    Python on the back, shipped to AWS on Linux with Docker and CI/CD pipelines.
+    I'm a Software Engineering graduate (SSUET, 2026) working across full-stack
+    development, cloud computing and AI-assisted engineering. I approach
+    problems through requirements analysis, defining constraints, edge cases and
+    trade-offs before selecting the simplest architecture that fits.
   - >-
-    My background in software quality assurance and IT audit gives me a
-    security-first, quality-first habit: I care about what happens after the
-    code merges. I'm open to junior Full-Stack, Cloud and DevOps roles.
+    I integrate AI into the development lifecycle through structured prompting,
+    agent-assisted coding and AI-powered features such as retrieval-augmented
+    generation (RAG), with every output reviewed and tested before it ships. I'm
+    grounded in cloud fundamentals, from virtualization and service models to
+    containerization and monitoring, and I bring a QA and IT audit background
+    that drives a failure-first, security-aware mindset.
 focusAreas:
   - title: Full-Stack
-    detail: Next.js, TypeScript, Node.js
+    detail: Next.js, React, TypeScript, Node.js
   - title: Cloud & DevOps
-    detail: AWS, Docker, CI/CD
+    detail: Docker, AWS EC2, CI/CD
   - title: Security & Quality
-    detail: SQA and IT audit
+    detail: Testing and IT audit
   - title: AI Integration
-    detail: LangChain, vector databases
+    detail: RAG, embeddings, vector search
+languages:
+  - name: Urdu
+    level: Native
+  - name: English
+    level: Fluent
+  - name: German
+    level: A1

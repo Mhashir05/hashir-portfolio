@@ -1,0 +1,27 @@
+title: PixelKit
+label: Browser-based image toolkit
+year: '2026'
+summary: >-
+  Image editor, compressor, meme maker, logo maker and template catalogue in one
+  static web app.
+highlights:
+  - >-
+    Built in vanilla JavaScript with client-side processing, so user images
+    never leave the device and the app has no server costs.
+  - >-
+    Routed AI image generation through a Cloudflare Worker acting as a
+    serverless proxy, keeping API credentials off the client, with configurable
+    per-IP rate limiting.
+categories:
+  - Web
+  - AI
+stack:
+  - HTML
+  - CSS
+  - JavaScript
+  - Cloudflare Workers AI (FLUX)
+screenshot: /projects/pixelkit/screenshot.webp
+liveUrl: https://pixelkit-wheat.vercel.app
+githubUrl: https://github.com/Mhashir05/PixelKit
+featured: false
+order: 4

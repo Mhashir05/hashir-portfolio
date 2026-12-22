@@ -1,9 +1,13 @@
 title: Web Development Intern
-place: Code Alpha
-location: Remote
-startDate: '2024-08-01'
-endDate: '2024-11-01'
+place: Symmetry Group Limited
+location: Karachi, Pakistan
+startDate: '2026-09-01'
 highlights:
-  - Built an Age Calculator web app
-  - Practised component structuring, cross-browser testing and responsive UI
-order: 2
+  - >-
+    Developed Task Flow and PixelKit through iterative feature cycles and
+    regular code reviews with a senior developer.
+  - Built a RAG-based document Q&A assistant as a technical assessment.
+  - >-
+    Applied PHP to the product-listing module of an e-commerce catalogue,
+    extending back-end experience beyond JavaScript.
+order: 1
